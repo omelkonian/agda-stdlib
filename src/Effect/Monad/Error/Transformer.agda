@@ -6,25 +6,27 @@
 
 {-# OPTIONS --cubical-compatible --safe #-}
 
-open import Level using (Level; _⊔_; suc)
+open import Level using (Level; _⊔_; suc; Setω)
 
 module Effect.Monad.Error.Transformer {e} (E : Set e) (a : Level) where
 
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Monad using (RawMonad)
 open import Function.Base using (_∘′_; _$_)
 
 private
   variable
-    f ℓ : Level
+    ℓ↑ : Level↑
+    ℓ : Level
     A B : Set ℓ
-    M : Set f → Set ℓ
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Error monad operations
 
 record RawMonadError
-       (M : Set (e ⊔ a) → Set ℓ)
-       : Set (suc (e ⊔ a) ⊔ ℓ) where
+       (M : Set↑ ℓ↑)
+       : Setω where
   field
     throw : E → M A
     catch : M A → (E → M A) → M A

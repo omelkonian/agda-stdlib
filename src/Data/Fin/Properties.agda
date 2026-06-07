@@ -14,6 +14,7 @@ open import Axiom.Extensionality.Propositional
 open import Axiom.UniquenessOfIdentityProofs using (module Decidable⇒UIP)
 open import Algebra.Definitions using (Involutive)
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Data.Bool.Base using (Bool; true; false; not; _∧_; _∨_)
 open import Data.Empty using (⊥; ⊥-elim)
@@ -1167,20 +1168,20 @@ injective⇒existsPivot {f = f} f-injective i
 -- Effectful
 ------------------------------------------------------------------------
 
-module _ {f} {F : Set f → Set f} (RA : RawApplicative F) where
+module _ {ℓ↑} {F : Set↑ ℓ↑} (RA : RawApplicative F) where
 
   open RawApplicative RA
 
-  sequence : ∀ {n} {P : Pred (Fin n) f} →
+  sequence : ∀ {f n} {P : Pred (Fin n) f} →
              (∀ i → F (P i)) → F (∀ i → P i)
-  sequence {zero}  ∀iPi = pure λ()
-  sequence {suc n} ∀iPi = ∀-cons <$> ∀iPi zero <*> sequence (∀iPi ∘ suc)
+  sequence {n = zero}  ∀iPi = pure λ()
+  sequence {n = suc n} ∀iPi = ∀-cons <$> ∀iPi zero <*> sequence (∀iPi ∘ suc)
 
-module _ {f} {F : Set f → Set f} (RF : RawFunctor F) where
+module _ {ℓ↑} {F : Set↑ ℓ↑} (RF : RawFunctor F) where
 
   open RawFunctor RF
 
-  sequence⁻¹ : ∀ {A : Set f} {P : Pred A f} →
+  sequence⁻¹ : ∀ {f} {A : Set f} {P : Pred A f} →
                F (∀ i → P i) → (∀ i → F (P i))
   sequence⁻¹ F∀iPi i = (λ f → f i) <$> F∀iPi
 

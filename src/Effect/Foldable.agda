@@ -14,6 +14,7 @@ open import Algebra.Bundles.Raw using (RawMonoid)
 open import Algebra.Bundles using (Monoid)
 import Algebra.Construct.Flip.Op as Op
 open import Data.List.Base as List using (List; [_]; _++_)
+open import Effect.Core using (Set↑; ℓ↑)
 open import Effect.Functor as Fun using (RawFunctor)
 open import Function.Base using (id; flip)
 open import Function.Endo.Propositional using (∘-id-monoid)
@@ -22,7 +23,7 @@ open import Relation.Binary.Bundles using (Setoid)
 
 private
   variable
-    f g c ℓ : Level
+    f c ℓ : Level
     A : Set f
     C : Set c
 
@@ -31,7 +32,7 @@ private
 -- The type of raw Foldables:
 -- all fields can be given non-default implementations
 
-record RawFoldable (F : Set f → Set g) : Setω where
+record RawFoldable (F : Set↑ ℓ↑) : Setω where
   field
     foldMap : (M : RawMonoid c ℓ) (open RawMonoid M) →
               (A → Carrier) → F A → Carrier
@@ -48,7 +49,7 @@ record RawFoldable (F : Set f → Set g) : Setω where
 ------------------------------------------------------------------------
 -- The type of raw Foldables, with default implementations a la haskell
 
-record RawFoldableWithDefaults (F : Set f → Set g) : Setω where
+record RawFoldableWithDefaults (F : Set↑ ℓ↑) : Setω where
   field
     foldMap : (M : RawMonoid c ℓ) (open RawMonoid M) →
               (A → Carrier) → F A → Carrier
@@ -71,4 +72,3 @@ record RawFoldableWithDefaults (F : Set f → Set g) : Setω where
     ; foldl = foldl
     ; toList = toList
     }
-

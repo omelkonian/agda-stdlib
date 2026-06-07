@@ -12,6 +12,7 @@ open import Data.List.Base using (List; []; _∷_)
 import Data.List.Effectful as List
 open import Data.List.NonEmpty.Base
 open import Data.Product.Base using (uncurry)
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
 open import Effect.Monad using (RawMonad)
@@ -21,12 +22,12 @@ open import Function.Base using (flip; _∘′_; _∘_)
 ------------------------------------------------------------------------
 -- List⁺ applicative functor
 
-functor : ∀ {f} → RawFunctor {f} List⁺
+functor : RawFunctor List⁺
 functor = record
   { _<$>_ = map
   }
 
-applicative : ∀ {f} → RawApplicative {f} List⁺
+applicative : RawApplicative List⁺
 applicative = record
   { rawFunctor = functor
   ; pure = [_]
@@ -36,7 +37,7 @@ applicative = record
 ------------------------------------------------------------------------
 -- List⁺ monad
 
-monad : ∀ {f} → RawMonad {f} List⁺
+monad : RawMonad List⁺
 monad = record
   { rawApplicative = applicative
   ; _>>=_  = flip concatMap
@@ -45,13 +46,13 @@ monad = record
 ------------------------------------------------------------------------
 -- List⁺ comonad
 
-comonad : ∀ {f} → RawComonad {f} List⁺
+comonad : RawComonad List⁺
 comonad = record
   { extract = head
   ; extend  = λ f → uncurry (extend f) ∘′ uncons
   } where
 
-  extend : ∀ {A B} → (List⁺ A → B) → A → List A → List⁺ B
+  extend : ∀ {a b} {A : Set a} {B : Set b} → (List⁺ A → B) → A → List A → List⁺ B
   extend f x xs@[]       = f (x ∷ xs) ∷ []
   extend f x xs@(y ∷ ys) = f (x ∷ xs) ∷⁺ extend f y ys
 
@@ -59,20 +60,20 @@ comonad = record
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module TraversableA {f g F} (App : RawApplicative {f} {g} F) where
+module TraversableA {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A} → List⁺ (F A) → F (List⁺ A)
+  sequenceA : ∀ {a} {A : Set a} → List⁺ (F A) → F (List⁺ A)
   sequenceA (x ∷ xs) = _∷_ <$> x ⊛ List.TraversableA.sequenceA App xs
 
-  mapA : ∀ {a} {A : Set a} {B} → (A → F B) → List⁺ A → F (List⁺ B)
+  mapA : ∀ {a b} {A : Set a} {B : Set b} → (A → F B) → List⁺ A → F (List⁺ B)
   mapA f = sequenceA ∘ map f
 
-  forA : ∀ {a} {A : Set a} {B} → List⁺ A → (A → F B) → F (List⁺ B)
+  forA : ∀ {a b} {A : Set a} {B : Set b} → List⁺ A → (A → F B) → F (List⁺ B)
   forA = flip mapA
 
-module TraversableM {m n M} (Mon : RawMonad {m} {n} M) where
+module TraversableM {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   open RawMonad Mon
 

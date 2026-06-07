@@ -15,20 +15,24 @@ open import Data.Bool.Base using (Bool; true; false)
 open import Data.Product.Base using (_×_; _,_)
 open import Data.Unit.Polymorphic.Base using (⊤)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑; ℓ↑; ℓ↑′)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor as Fun using (RawFunctor)
 open import Function.Base using (const; flip; _∘′_)
-open import Level using (Level; suc; _⊔_)
+open import Level using (Level; Setω)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_)
 
 private
   variable
-    f g : Level
-    A B C : Set f
+    ℓ ℓ′ ℓᵤ : Level
+    A : Set ℓ
+    B : Set ℓ′
+    C : Set ℓ
+
 ------------------------------------------------------------------------
 -- The type of raw applicatives
 
-record RawApplicative (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawApplicative (F : Set↑ ℓ↑) : Setω where
   infixl 4 _<*>_ _<*_ _*>_
   infixl 4 _⊛_ _<⊛_ _⊛>_
   infix  4 _⊗_
@@ -75,18 +79,18 @@ module _ where
 
   -- Smart constructor
   mkRawApplicative :
-    (F : Set f → Set g) →
-    (pure : ∀ {A} → A → F A) →
-    (app : ∀ {A B} → F (A → B) → F A → F B) →
+    (F : Set↑ ℓ↑) →
+    (pure : ∀ {ℓ} {A : Set ℓ} → A → F A) →
+    (app : ∀ {ℓ ℓ′} {A : Set ℓ} {B : Set ℓ′} → F (A → B) → F A → F B) →
     RawApplicative F
-  mkRawApplicative F pure app .rawFunctor ._<$>_ = app ∘′ pure
+  mkRawApplicative F pure app .rawFunctor ._<$>_ f mx = app (pure f) mx
   mkRawApplicative F pure app .pure = pure
   mkRawApplicative F pure app ._<*>_ = app
 
 ------------------------------------------------------------------------
 -- The type of raw applicatives with a zero
 
-record RawApplicativeZero (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawApplicativeZero (F : Set↑ ℓ↑) : Setω where
   field
     rawApplicative : RawApplicative F
     rawEmpty : RawEmpty F
@@ -94,14 +98,14 @@ record RawApplicativeZero (F : Set f → Set g) : Set (suc f ⊔ g) where
   open RawApplicative rawApplicative public
   open RawEmpty rawEmpty public
 
-  guard : Bool → F ⊤
+  guard : Bool → F (⊤ {ℓᵤ})
   guard true = pure _
   guard false = empty
 
 ------------------------------------------------------------------------
 -- The type of raw alternative applicatives
 
-record RawAlternative (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawAlternative (F : Set↑ ℓ↑) : Setω where
   field
     rawApplicativeZero : RawApplicativeZero F
     rawChoice : RawChoice F
@@ -112,9 +116,11 @@ record RawAlternative (F : Set f → Set g) : Set (suc f ⊔ g) where
 ------------------------------------------------------------------------
 -- The type of applicative morphisms
 
-record Morphism {F₁ F₂ : Set f → Set g}
+record Morphism {ℓ↑₁ ℓ↑₂ : Level↑}
+                {F₁ : Set↑ ℓ↑₁}
+                {F₂ : Set↑ ℓ↑₂}
                 (A₁ : RawApplicative F₁)
-                (A₂ : RawApplicative F₂) : Set (suc f ⊔ g) where
+                (A₂ : RawApplicative F₂) : Setω where
   module A₁ = RawApplicative A₁
   module A₂ = RawApplicative A₂
   field

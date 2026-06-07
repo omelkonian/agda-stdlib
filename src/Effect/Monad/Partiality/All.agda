@@ -23,7 +23,7 @@ open Partiality.Equality.Rel
 private
   open module E {a} {A : Set a} = Partiality.Equality (_≡_ {A = A})
     using (_≅_; _≳_)
-  open module M {f} = RawMonad (Partiality.monad {f = f})
+  open module M = RawMonad Partiality.monad
     using (_>>=_)
 
 private

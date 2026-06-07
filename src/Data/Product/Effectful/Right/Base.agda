@@ -24,7 +24,7 @@ open import Effect.Comonad using (RawComonad)
 ------------------------------------------------------------------------
 -- Definitions
 
-Productᵣ : Set (a ⊔ b) → Set (a ⊔ b)
+Productᵣ : ∀ {ℓ} → Set ℓ → Set (b ⊔ ℓ)
 Productᵣ A = A × B
 
 functor : RawFunctor Productᵣ

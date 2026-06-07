@@ -13,8 +13,9 @@ module IO.Primitive.Core where
 open import Level using (Level)
 private
   variable
-    a : Level
-    A B : Set a
+    a b : Level
+    A : Set a
+    B : Set b
 
 ------------------------------------------------------------------------
 -- The IO monad
@@ -29,7 +30,7 @@ postulate
   _>>=_  : IO A → (A → IO B) → IO B
 
 {-# COMPILE GHC pure = \_ _ -> return    #-}
-{-# COMPILE GHC _>>=_  = \_ _ _ _ -> (>>=) #-}
+{-# COMPILE GHC _>>=_  = \_ _ _ _ _ _ -> (>>=) #-}
 {-# COMPILE UHC pure = \_ _ x -> UHC.Agda.Builtins.primReturn x #-}
 {-# COMPILE UHC _>>=_  = \_ _ _ _ x y -> UHC.Agda.Builtins.primBind x y #-}
 

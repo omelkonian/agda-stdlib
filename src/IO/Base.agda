@@ -98,6 +98,21 @@ Main : Set
 Main = Prim.IO {0ℓ} ⊤
 
 ------------------------------------------------------------------------
+-- Cross-level operations (for use in effectful instances)
+
+-- These use 'run' to convert to primitive IO, apply cross-level
+-- operations at the primitive level, and wrap back.
+
+fmap : (A → B) → IO A → IO B
+fmap f m = lift (run m Prim.>>= (Prim.pure ∘′ f))
+
+ap : IO (A → B) → IO A → IO B
+ap mf mx = lift (run mf Prim.>>= λ f → run mx Prim.>>= λ x → Prim.pure (f x))
+
+_>>=ˢ_ : IO A → (A → IO B) → IO B
+m >>=ˢ f = lift (run m Prim.>>= (run ∘′ f))
+
+------------------------------------------------------------------------
 -- Utilities
 
 -- Make a unit-returning primitive level polymorphic

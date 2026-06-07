@@ -18,12 +18,18 @@ open import Level
 module Data.These.Effectful.Left.Base {a} (A : Set a) (b : Level) where
 
 open import Data.These.Base using (These; this; that; these; map₂)
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
 open import Effect.Monad using (RawMonad)
 open import Function.Base using (_∘_; flip)
+open import Level using (Level)
 
-Theseₗ : Set (a ⊔ b) → Set (a ⊔ b)
+private
+  variable
+    ℓ ℓ′ : Level
+
+Theseₗ : ∀ {ℓ} → Set ℓ → Set (a ⊔ ℓ)
 Theseₗ B = These A B
 
 functor : RawFunctor Theseₗ
@@ -32,30 +38,30 @@ functor = record { _<$>_ = map₂ }
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module _ {F} (App : RawApplicative {a ⊔ b} {a ⊔ b} F) where
+module _ {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A} → Theseₗ (F A) → F (Theseₗ A)
+  sequenceA : ∀ {ℓ} {C : Set ℓ} → Theseₗ (F C) → F (Theseₗ C)
   sequenceA (this a)    = pure (this a)
   sequenceA (that b)    = that <$> b
   sequenceA (these a b) = these a <$> b
 
-  mapA : ∀ {A B} → (A → F B) → Theseₗ A → F (Theseₗ B)
+  mapA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → (C → F D) → Theseₗ C → F (Theseₗ D)
   mapA f = sequenceA ∘ map₂ f
 
-  forA : ∀ {A B} → Theseₗ A → (A → F B) → F (Theseₗ B)
+  forA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → Theseₗ C → (C → F D) → F (Theseₗ D)
   forA = flip mapA
 
-module _ {M} (Mon : RawMonad {a ⊔ b} {a ⊔ b} M) where
+module _ {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   private App = RawMonad.rawApplicative Mon
 
-  sequenceM : ∀ {A} → Theseₗ (M A) → M (Theseₗ A)
+  sequenceM : ∀ {ℓ} {C : Set ℓ} → Theseₗ (M C) → M (Theseₗ C)
   sequenceM = sequenceA App
 
-  mapM : ∀ {A B} → (A → M B) → Theseₗ A → M (Theseₗ B)
+  mapM : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → (C → M D) → Theseₗ C → M (Theseₗ D)
   mapM = mapA App
 
-  forM : ∀ {A B} → Theseₗ A → (A → M B) → M (Theseₗ B)
+  forM : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → Theseₗ C → (C → M D) → M (Theseₗ D)
   forM = forA App

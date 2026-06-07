@@ -50,7 +50,7 @@ bind : A ⊥ → (A → B ⊥) → B ⊥
 bind (now x)   f = f x
 bind (later x) f = later (♯ (bind (♭ x) f))
 
-functor : RawFunctor {ℓ} _⊥
+functor : RawFunctor _⊥
 functor = record { _<$>_ = map } where
 
   map : (A → B) → A ⊥ → B ⊥
@@ -58,14 +58,14 @@ functor = record { _<$>_ = map } where
   map f (later d) = later (♯ map f (♭ d))
 
 
-applicative : RawApplicative {f = f} _⊥
+applicative : RawApplicative _⊥
 applicative = record
   { rawFunctor = functor
   ; pure = now
   ; _<*>_ = λ mf mx → bind mf (λ f → bind mx (now ∘′ f))
   }
 
-monad : RawMonad {f = f} _⊥
+monad : RawMonad _⊥
 monad = record
   { rawApplicative = applicative
   ; _>>=_  = bind
@@ -74,7 +74,7 @@ monad = record
 join : (A ⊥) ⊥ → A ⊥
 join = Join.join monad
 
-private module M {f} = RawMonad (monad {f})
+private module M = RawMonad monad
 
 -- Non-termination.
 
@@ -505,9 +505,9 @@ module _ {A : Set a} {_∼_ : A → A → Set ℓ} where
   associative refl-∼ (later x) f g =
     later (♯ associative refl-∼ (♭ x) f g)
 
-module _ {A B : Set s}
-         {_∼A_ : A → A → Set ℓ}
-         {_∼B_ : B → B → Set ℓ} where
+module _ {sA sB ℓA ℓB : Level} {A : Set sA} {B : Set sB}
+         {_∼A_ : A → A → Set ℓA}
+         {_∼B_ : B → B → Set ℓB} where
 
   open Equality
   private
@@ -573,7 +573,7 @@ module _ {A B : Set s}
                                           now z ∎)
                                     , ≳⇒ fz⇑)
 
-module _ {A B : Set ℓ} {_∼_ : B → B → Set ℓ} where
+module _ {sA sB sR : Level} {A : Set sA} {B : Set sB} {_∼_ : B → B → Set sR} where
 
   open Equality
 

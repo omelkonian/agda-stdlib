@@ -36,13 +36,13 @@ module _ (M : RawMonoid c ℓ) where
 ------------------------------------------------------------------------
 -- Basic implementation using supplied defaults
 
-foldableWithDefaults : RawFoldableWithDefaults (List {a})
+foldableWithDefaults : RawFoldableWithDefaults List
 foldableWithDefaults = record { foldMap = λ M → foldMap M }
 
 ------------------------------------------------------------------------
 -- Specialised version using optimised implementations
 
-foldable : RawFoldable (List {a})
+foldable : RawFoldable List
 foldable = record
   { foldMap = λ M → foldMap M
   ; foldr = List.foldr

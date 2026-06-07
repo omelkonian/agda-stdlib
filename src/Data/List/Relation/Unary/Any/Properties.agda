@@ -52,7 +52,7 @@ open import Relation.Nullary.Negation.Core using (¬_; contradiction)
 open import Relation.Nullary.Reflects using (invert)
 
 private
-  open module ListMonad {ℓ} = RawMonad (monad {ℓ = ℓ})
+  open module ListMonad = RawMonad monad
 
 private
   variable
@@ -706,7 +706,7 @@ module _ {A B : Set ℓ} {P : B → Set p} {f : A → List B} where
 ------------------------------------------------------------------------
 -- _⊛_
 
-⊛↔ : ∀ {P : B → Set ℓ} {fs : List (A → B)} {xs : List A} →
+⊛↔ : ∀ {a ℓ : Level} {A B : Set a} {P : B → Set ℓ} {fs : List (A → B)} {xs : List A} →
      Any (λ f → Any (P ∘ f) xs) fs ↔ Any P (fs ⊛ xs)
 ⊛↔ {P = P} {fs} {xs} =
   Any (λ f → Any (P ∘ f) xs) fs                ↔⟨ Any-cong (λ _ → Any-cong (λ _ → pure↔) (_ ∎)) (_ ∎) ⟩
@@ -719,14 +719,14 @@ module _ {A B : Set ℓ} {P : B → Set p} {f : A → List B} where
 
 -- An alternative introduction rule for _⊛_
 
-⊛⁺′ : ∀ {P : Pred A ℓ} {Q : Pred B ℓ} {fs : List (A → B)} {xs} →
+⊛⁺′ : ∀ {a ℓ : Level} {A B : Set a} {P : Pred A ℓ} {Q : Pred B ℓ} {fs : List (A → B)} {xs : List A} →
       Any (P ⟨→⟩ Q) fs → Any P xs → Any Q (fs ⊛ xs)
 ⊛⁺′ pq p = Inverse.to ⊛↔ (Any.map (λ pq → Any.map (λ {x} → pq {x}) p) pq)
 
 ------------------------------------------------------------------------
 -- _⊗_
 
-⊗↔ : {P : A × B → Set ℓ} {xs : List A} {ys : List B} →
+⊗↔ : ∀ {a ℓ : Level} {A B : Set a} {P : A × B → Set ℓ} {xs : List A} {ys : List B} →
      Any (λ x → Any (λ y → P (x , y)) ys) xs ↔ Any P (xs ⊗ ys)
 ⊗↔ {P = P} {xs} {ys} =
   Any (λ x → Any (λ y → P (x , y)) ys) xs                           ↔⟨ pure↔ ⟩
@@ -736,7 +736,7 @@ module _ {A B : Set ℓ} {P : B → Set p} {f : A → List B} where
   Any P (xs ⊗ ys)                                                   ∎
   where open Related.EquationalReasoning
 
-⊗↔′ : {P : A → Set ℓ} {Q : B → Set ℓ} {xs : List A} {ys : List B} →
+⊗↔′ : ∀ {a ℓ : Level} {A B : Set a} {P : A → Set ℓ} {Q : B → Set ℓ} {xs : List A} {ys : List B} →
       (Any P xs × Any Q ys) ↔ Any (P ⟨×⟩ Q) (xs ⊗ ys)
 ⊗↔′ {P = P} {Q} {xs} {ys} =
   (Any P xs × Any Q ys)                    ↔⟨ ×↔ ⟩

@@ -10,17 +10,18 @@
 
 module Effect.Comonad where
 
-open import Level using (Level; suc)
+open import Effect.Core using (Set↑; ℓ↑)
+open import Level using (Level; Setω)
 open import Function.Base using (id; _∘′_; flip)
 
 private
   variable
-    a b c f : Level
+    a b c : Level
     A : Set a
     B : Set b
     C : Set c
 
-record RawComonad (W : Set f → Set f) : Set (suc f) where
+record RawComonad (W : Set↑ ℓ↑) : Setω where
 
   infixl 1 _=>>_ _=>=_
   infixr 1 _<<=_ _=<=_

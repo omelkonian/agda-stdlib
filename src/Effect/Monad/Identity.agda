@@ -25,25 +25,25 @@ record Identity (A : Set a) : Set a where
   field runIdentity : A
 open Identity public
 
-functor : RawFunctor {a} Identity
+functor : RawFunctor Identity
 functor = record
   { _<$>_ = λ f a → mkIdentity (f (runIdentity a))
   }
 
-applicative : RawApplicative {a} Identity
+applicative : RawApplicative Identity
 applicative = record
   { rawFunctor = functor
   ; pure = mkIdentity
   ; _<*>_  = λ f a → mkIdentity (runIdentity f $′ runIdentity a)
   }
 
-monad : RawMonad {a} Identity
+monad : RawMonad Identity
 monad = record
   { rawApplicative = applicative
   ; _>>=_  = _|>′_ ∘′ runIdentity
   }
 
-comonad : RawComonad {a} Identity
+comonad : RawComonad Identity
 comonad = record
   { extract = runIdentity
   ; extend  = λ f a → mkIdentity (f a)

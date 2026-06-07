@@ -13,7 +13,7 @@ open import Data.List.Effectful
   using (functor; applicative; applicativeZero; alternative; monad
         ; monadZero; monadPlus)
 import Data.List.Effectful.Transformer as Trans
-  using (functor; applicative; monad; monadT)
+  using (functor; applicative; monad)
 open import Data.List.Properties
   using (≡-dec)
 open import Data.List.Literals
@@ -22,6 +22,11 @@ open import Data.List.Relation.Binary.Pointwise
   using (Pointwise)
 open import Data.List.Relation.Binary.Lex.NonStrict
   using (Lex-≤; ≤-isDecTotalOrder)
+open import Data.List.Effectful.Transformer using (ListT)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Functor using (RawFunctor)
+open import Effect.Applicative using (RawApplicative)
+open import Effect.Monad using (RawMonad)
 open import Level using (Level)
 open import Relation.Binary.Core using (Rel)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_)
@@ -34,6 +39,8 @@ private
   variable
     a ℓ₁ ℓ₂ : Level
     A : Set a
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 instance
   -- List
@@ -46,10 +53,12 @@ instance
   listMonadPlus = monadPlus
   listIsString = isString
   -- ListT
-  listTFunctor = λ {f} {g} {M} {{inst}} → Trans.functor {f} {g} {M} inst
-  listTApplicative = λ {f} {g} {M} {{inst}} → Trans.applicative {f} {g} {M} inst
-  listTMonad = λ {f} {g} {M} {{inst}} → Trans.monad {f} {g} {M} inst
-  listTMonadT = λ {f} {g} {M} {{inst}} → Trans.monadT {f} {g} {M} inst
+  listTFunctor : ⦃ RawFunctor M ⦄ → RawFunctor (ListT M)
+  listTFunctor ⦃ fun ⦄ = Trans.functor fun
+  listTApplicative : ⦃ RawApplicative M ⦄ → RawApplicative (ListT M)
+  listTApplicative ⦃ app ⦄ = Trans.applicative app
+  listTMonad : ⦃ RawMonad M ⦄ → RawMonad (ListT M)
+  listTMonad ⦃ mon ⦄ = Trans.monad mon
 
   List-≡-isDecEquivalence : {{IsDecEquivalence {A = A} _≡_}} → IsDecEquivalence {A = List A} _≡_
   List-≡-isDecEquivalence = isDecEquivalence (≡-dec _≟_)

@@ -9,10 +9,11 @@
 module Effect.Monad.Continuation where
 
 open import Effect.Applicative.Indexed using (IFun)
+open import Effect.Core using (Set↑)
 open import Effect.Monad using (RawMonad)
 open import Function.Identity.Effectful as Id using (Identity)
 open import Effect.Monad.Indexed using (RawIMonad)
-open import Function.Base using (flip)
+open import Function.Base using (flip; id)
 open import Level using (Level; _⊔_; suc)
 
 private
@@ -23,13 +24,13 @@ private
 ------------------------------------------------------------------------
 -- Delimited continuation monads
 
-DContT : (I → Set f) → (Set f → Set f) → IFun I f
+DContT : (I → Set f) → Set↑ id → IFun I f
 DContT K M r₂ r₁ a = (a → M (K r₁)) → M (K r₂)
 
 DCont : (I → Set f) → IFun I f
 DCont K = DContT K Identity
 
-DContTIMonad : ∀ (K : I → Set f) {M} → RawMonad M → RawIMonad (DContT K M)
+DContTIMonad : ∀ (K : I → Set f) {M : Set↑ id} → RawMonad M → RawIMonad (DContT K M)
 DContTIMonad K Mon = record
   { return = λ a k → k a
   ; _>>=_  = λ c f k → c (flip f k)
@@ -52,7 +53,7 @@ record RawIMonadDCont {I : Set i} (K : I → Set f)
 
   open RawIMonad monad public
 
-DContTIMonadDCont : ∀ (K : I → Set f) {M} →
+DContTIMonadDCont : ∀ (K : I → Set f) {M : Set↑ id} →
                     RawMonad M → RawIMonadDCont K (DContT K M)
 DContTIMonadDCont K Mon = record
   { monad = DContTIMonad K Mon

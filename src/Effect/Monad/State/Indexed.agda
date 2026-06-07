@@ -10,13 +10,14 @@ module Effect.Monad.State.Indexed where
 
 open import Effect.Applicative.Indexed
   using (IFun; RawIApplicative; RawIApplicativeZero; RawIAlternative)
+open import Effect.Core using (Set↑)
 open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus)
 open import Function.Identity.Effectful as Id using (Identity)
 open import Effect.Monad.Indexed
   using (RawIMonad; RawIMonadZero; RawIMonadPlus)
 open import Data.Product.Base using (_×_; _,_; uncurry)
 open import Data.Unit.Polymorphic using (⊤)
-open import Function.Base using (const; _∘_)
+open import Function.Base using (const; _∘_; id)
 open import Level using (Level; _⊔_; suc)
 
 private
@@ -27,13 +28,13 @@ private
 ------------------------------------------------------------------------
 -- Indexed state
 
-IStateT : (I → Set f) → (Set f → Set f) → IFun I f
+IStateT : (I → Set f) → Set↑ id → IFun I f
 IStateT S M i j A = S i → M (A × S j)
 
 ------------------------------------------------------------------------
 -- Indexed state applicative
 
-StateTIApplicative : ∀ (S : I → Set f) {M} →
+StateTIApplicative : ∀ (S : I → Set f) {M : Set↑ id} →
                      RawMonad M → RawIApplicative (IStateT S M)
 StateTIApplicative S Mon = record
   { pure = λ a s → pure (a , s)
@@ -43,14 +44,14 @@ StateTIApplicative S Mon = record
      pure (f′ t′ , s′′)
   } where open RawMonad Mon
 
-StateTIApplicativeZero : ∀ (S : I → Set f) {M} →
+StateTIApplicativeZero : ∀ (S : I → Set f) {M : Set↑ id} →
                          RawMonadZero M → RawIApplicativeZero (IStateT S M)
 StateTIApplicativeZero S Mon = record
   { applicative = StateTIApplicative S rawMonad
   ; ∅           = const ∅
   } where open RawMonadZero Mon
 
-StateTIAlternative : ∀ (S : I → Set f) {M} →
+StateTIAlternative : ∀ (S : I → Set f) {M : Set↑ id} →
                      RawMonadPlus M → RawIAlternative (IStateT S M)
 StateTIAlternative S Mon = record
   { applicativeZero = StateTIApplicativeZero S rawMonadZero
@@ -60,20 +61,20 @@ StateTIAlternative S Mon = record
 ------------------------------------------------------------------------
 -- Indexed state monad
 
-StateTIMonad : ∀ (S : I → Set f) {M} → RawMonad M → RawIMonad (IStateT S M)
+StateTIMonad : ∀ (S : I → Set f) {M : Set↑ id} → RawMonad M → RawIMonad (IStateT S M)
 StateTIMonad S Mon = record
   { return = λ x s → pure (x , s)
   ; _>>=_  = λ m f s → m s >>= uncurry f
   } where open RawMonad Mon
 
-StateTIMonadZero : ∀ (S : I → Set f) {M} →
+StateTIMonadZero : ∀ (S : I → Set f) {M : Set↑ id} →
                    RawMonadZero M → RawIMonadZero (IStateT S M)
 StateTIMonadZero S Mon = record
   { monad           = StateTIMonad S (RawMonadZero.rawMonad Mon)
   ; applicativeZero = StateTIApplicativeZero S Mon
   } where open RawMonadZero Mon
 
-StateTIMonadPlus : ∀ (S : I → Set f) {M} →
+StateTIMonadPlus : ∀ (S : I → Set f) {M : Set↑ id} →
                    RawMonadPlus M → RawIMonadPlus (IStateT S M)
 StateTIMonadPlus S Mon = record
   { monad       = StateTIMonad S rawMonad
@@ -95,7 +96,7 @@ record RawIMonadState {I : Set i} (S : I → Set f)
   modify : ∀ {i j} → (S i → S j) → M i j ⊤
   modify f = get >>= put ∘ f
 
-StateTIMonadState : ∀ {i f} {I : Set i} (S : I → Set f) {M} →
+StateTIMonadState : ∀ {i f} {I : Set i} (S : I → Set f) {M : Set↑ id} →
                     RawMonad M → RawIMonadState S (IStateT S M)
 StateTIMonadState S Mon = record
   { monad = StateTIMonad S Mon

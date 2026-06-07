@@ -12,6 +12,7 @@ open import Data.Maybe.Base using (Maybe; just; nothing)
 open import Data.Maybe.Relation.Unary.Any using (Any; just)
 open import Data.Product.Base as Product using (_,_)
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Monad using (RawMonad)
 open import Function.Base using (id; _∘′_)
 open import Function.Bundles using (_⇔_; mk⇔)
@@ -71,8 +72,8 @@ module _ {a p q} {A : Set a} {P : Pred A p} {Q : Pred A q} where
 ------------------------------------------------------------------------
 -- Traversable-like functions
 
-module _ {a f} p {A : Set a} {P : Pred A (a ⊔ p)} {F}
-         (App : RawApplicative {a ⊔ p} {f} F) where
+module _ {ℓ↑} {F : Set↑ ℓ↑} p {a} {A : Set a} {P : Pred A (a ⊔ p)}
+         (App : RawApplicative F) where
 
   open RawApplicative App
 
@@ -86,8 +87,8 @@ module _ {a f} p {A : Set a} {P : Pred A (a ⊔ p)} {F}
   forA : ∀ {q} {Q : Pred A q} {xs} → All Q xs → (Q ⊆ F ∘′ P) → F (All P xs)
   forA qxs f = mapA f qxs
 
-module _ {a f} p {A : Set a} {P : Pred A (a ⊔ p)} {M}
-         (Mon : RawMonad {a ⊔ p} {f} M) where
+module _ {ℓ↑} {M : Set↑ ℓ↑} p {a} {A : Set a} {P : Pred A (a ⊔ p)}
+         (Mon : RawMonad M) where
 
   private App = RawMonad.rawApplicative Mon
 

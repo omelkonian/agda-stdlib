@@ -24,8 +24,8 @@ blockOnMetas t =
     []         → pure tt
     xs@(_ ∷ _) → blockTC (blockerAll (map blockerMeta xs))
   where
-  applicative : ∀ {ℓ} → RawApplicative {ℓ} (λ _ → List Meta)
-  applicative = mkRawApplicative (λ _ → List Meta) (λ _ → []) _++_
+  applicative : RawApplicative (λ (_ : Set _) → List Meta)
+  applicative = mkRawApplicative _ (λ _ → []) _++_
 
   open Traversal applicative
 

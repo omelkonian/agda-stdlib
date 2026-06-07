@@ -14,6 +14,7 @@ open import Data.Product.Base as Product hiding (map)
 open import Data.Product.Relation.Binary.Pointwise.NonDependent using (_×ₛ_)
 open import Data.Empty using (⊥)
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Monad using (RawMonad)
 open import Function.Base using (_∘_; id)
 open import Function.Indexed.Relation.Binary.Equality using (≡-setoid)
@@ -96,7 +97,7 @@ map-∘ (¬¬ F)    f g x        = _
 
 -- A variant of sequence can be implemented for ⟦ F ⟧.
 
-sequence : ∀ {p AF} → RawApplicative AF →
+sequence : ∀ {p} {AF : Set↑ id} → RawApplicative AF →
            (AF (Lift p ⊥) → ⊥) →
            ({A B : Set p} → (A → AF B) → AF (A → B)) →
            ∀ F {P} → ⟦ F ⟧ (AF P) → AF (⟦ F ⟧ P)
@@ -117,7 +118,7 @@ sequence {AF = AF} A extract-⊥ sequence-⇒ = helper
 -- Some lemmas about double negation.
 
 private
-  open module M {a} = RawMonad (¬¬-Monad {a = a})
+  open module M = RawMonad ¬¬-Monad
 
 ¬¬-pull : ∀ {p} (F : PropF p) {P} →
           ⟦ F ⟧ (¬ ¬ P) → ¬ ¬ ⟦ F ⟧ P

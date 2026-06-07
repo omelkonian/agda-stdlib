@@ -8,21 +8,49 @@
 
 module Effect.Monad.Reader.Instances where
 
+open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Empty using (RawEmpty)
+open import Effect.Functor using (RawFunctor)
+open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
+open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus)
 open import Effect.Monad.Reader.Transformer
+open import Level using (Level)
+
+private
+  variable
+    r : Level
+    R R₁ R₂ : Set r
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 instance
-  readerTFunctor = λ {s} {S} {f} {M} {{fun}} → functor {s} {S} {f} {M} fun
-  readerTApplicative = λ {s} {S} {f} {M} {{mon}} → applicative {s} {S} {f} {M} mon
-  readerTEmpty = λ {s} {S} {f} {M} {{e}} → empty {s} {S} {f} {M} e
-  readerTChoice = λ {s} {S} {f} {M} {{ch}} → choice {s} {S} {f} {M} ch
-  readerTApplicativeZero = λ {s} {S} {f} {M} {{mon}} → applicativeZero {s} {S} {f} {M} mon
-  readerTAlternative = λ {s} {S} {f} {M} {{mpl}} → alternative {s} {S} {f} {M} mpl
-  readerTMonad = λ {s} {S} {f} {M} {{mon}} → monad {s} {S} {f} {M} mon
-  readerTMonadZero = λ {s} {S} {f} {M} {{mz}} → monadZero {s} {S} {f} {M} mz
-  readerTMonadPlus = λ {s} {S} {f} {M} {{mpl}} → monadPlus {s} {S} {f} {M} mpl
-  readerTMonadT = λ {s} {S} {f} {M} {{mon}} → monadT {s} {S} {f} {M} mon
-  readerTMonadReader = λ {s} {S} {f} {M} {{mon}} → monadReader {s} {S} {f} {M} mon
-  readerTLiftWriterT = λ {s} {S₁} {S₂} {f} {M} {{mo}} {{fun}} {{mr}} → liftWriterT {s} {S₁} {S₂} {f} {M} mo fun mr
-  readerTLiftStateT = λ {s} {S₁} {S₂} {f} {M} {{fun}} {{mr}} → liftStateT {s} {S₁} {S₂} {f} {M} fun mr
-  -- the following instance conflicts with readerTMonadReader so we don't include it
-  -- readerTLiftReaderT = λ {R} {s} {S} {f} {M} {{ms}} → liftReaderT {R} {s} {S} {f} {M} ms
+  readerTFunctor : ⦃ RawFunctor M ⦄ → RawFunctor (ReaderT R M)
+  readerTFunctor ⦃ fun ⦄ = functor fun
+
+  readerTApplicative : ⦃ RawApplicative M ⦄ → RawApplicative (ReaderT R M)
+  readerTApplicative ⦃ app ⦄ = applicative app
+
+  readerTEmpty : ⦃ RawEmpty M ⦄ → RawEmpty (ReaderT R M)
+  readerTEmpty ⦃ e ⦄ = empty e
+
+  readerTChoice : ⦃ RawChoice M ⦄ → RawChoice (ReaderT R M)
+  readerTChoice ⦃ ch ⦄ = choice ch
+
+  readerTApplicativeZero : ⦃ RawApplicativeZero M ⦄ → RawApplicativeZero (ReaderT R M)
+  readerTApplicativeZero ⦃ az ⦄ = applicativeZero az
+
+  readerTAlternative : ⦃ RawAlternative M ⦄ → RawAlternative (ReaderT R M)
+  readerTAlternative ⦃ alt ⦄ = alternative alt
+
+  readerTMonad : ⦃ RawMonad M ⦄ → RawMonad (ReaderT R M)
+  readerTMonad ⦃ mon ⦄ = monad mon
+
+  readerTMonadZero : ⦃ RawMonadZero M ⦄ → RawMonadZero (ReaderT R M)
+  readerTMonadZero ⦃ mz ⦄ = monadZero mz
+
+  readerTMonadPlus : ⦃ RawMonadPlus M ⦄ → RawMonadPlus (ReaderT R M)
+  readerTMonadPlus ⦃ mpl ⦄ = monadPlus mpl
+
+  readerTMonadReader : ⦃ RawMonad M ⦄ → RawMonadReader R (ReaderT R M)
+  readerTMonadReader ⦃ mon ⦄ = monadReader mon

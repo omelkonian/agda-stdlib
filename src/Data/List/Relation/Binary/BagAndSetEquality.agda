@@ -88,7 +88,7 @@ _∼[_]_ {A = A} xs k ys = Preorder._≲_ ([ k ]-Order A) xs ys
 private
   module Eq  {k a} {A : Set a} = Setoid ([ k ]-Equality A)
   module Ord {k a} {A : Set a} = Preorder ([ k ]-Order A)
-  open module ListMonad {ℓ} = RawMonad (monad {ℓ = ℓ})
+  open module ListMonad = RawMonad monad
   module MP = MonadProperties
 
 ------------------------------------------------------------------------
@@ -267,9 +267,9 @@ empty-unique {xs = _ ∷ _} ∷∼[] with () ← ⇒→ ∷∼[] (here refl)
 -- The list monad's bind distributes from the left over _++_.
 
 >>=-left-distributive :
-  ∀ (xs : List A) {f g : A → List B} →
+  ∀ {a : Level} {A B : Set a} (xs : List A) {f g : A → List B} →
   (xs >>= λ x → f x ++ g x) ∼[ bag ] (xs >>= f) ++ (xs >>= g)
->>=-left-distributive {ℓ} xs {f} {g} {y} =
+>>=-left-distributive {a} xs {f} {g} {y} =
   y ∈ (xs >>= λ x → f x ++ g x)                      ↔⟨ SK-sym $ >>=↔ ⟩
   Any (λ x → y ∈ f x ++ g x) xs                      ↔⟨ SK-sym (Any-cong (λ _ → ++↔) (_ ∎)) ⟩
   Any (λ x → y ∈ f x ⊎ y ∈ g x) xs                   ↔⟨ SK-sym $ ⊎↔ ⟩
@@ -281,7 +281,7 @@ empty-unique {xs = _ ∷ _} ∷∼[] with () ← ⇒→ ∷∼[] (here refl)
 -- The same applies to _⊛_.
 
 ⊛-left-distributive :
-  ∀ (fs : List (A → B)) xs₁ xs₂ →
+  ∀ {a : Level} {A B : Set a} (fs : List (A → B)) xs₁ xs₂ →
   (fs ⊛ (xs₁ ++ xs₂)) ∼[ bag ] (fs ⊛ xs₁) ++ (fs ⊛ xs₂)
 ⊛-left-distributive {B = B} fs xs₁ xs₂ = begin
   fs ⊛ (xs₁ ++ xs₂)                       ≡⟨ Applicative.unfold-⊛ fs (xs₁ ++ xs₂) ⟩

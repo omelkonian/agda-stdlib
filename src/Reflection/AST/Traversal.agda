@@ -7,9 +7,11 @@
 {-# OPTIONS --cubical-compatible --safe #-}
 
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Level↑; Set↑)
+open import Level using (0ℓ)
 
 module Reflection.AST.Traversal
-  {F : Set → Set} (AppF : RawApplicative F) where
+  {ℓ↑ : Level↑} {F : Set↑ ℓ↑} (AppF : RawApplicative F) where
 
 open import Data.Nat.Base using (ℕ; zero; suc; _+_)
 open import Data.List.Base using (List; []; _∷_; _++_; reverse; length)
@@ -43,11 +45,11 @@ private
 ------------------------------------------------------------------------
 -- Actions
 
-Action : Set → Set
+Action : Set → Set (ℓ↑ 0ℓ)
 Action A = Cxt → A → F A
 
 -- A traversal gets to operate on variables, metas, and names.
-record Actions : Set where
+record Actions : Set (ℓ↑ 0ℓ) where
   field
     onVar  : Action ℕ
     onMeta : Action Meta

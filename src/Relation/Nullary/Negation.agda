@@ -53,7 +53,7 @@ open import Relation.Nullary.Negation.Core public
 -- Double-negation is a monad (if we assume that all elements of ¬ ¬ P
 -- are equal).
 
-¬¬-Monad : RawMonad {a} DoubleNegation
+¬¬-Monad : RawMonad DoubleNegation
 ¬¬-Monad = mkRawMonad
   DoubleNegation
   ¬¬-η

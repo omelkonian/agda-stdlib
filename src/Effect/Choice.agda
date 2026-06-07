@@ -9,14 +9,15 @@
 
 module Effect.Choice where
 
-open import Level
+open import Effect.Core using (Set↑; ℓ↑)
+open import Level using (Level; Setω)
 
 private
   variable
-    ℓ ℓ′ : Level
-    A  : Set ℓ
+    ℓ : Level
+    A : Set ℓ
 
-record RawChoice (F : Set ℓ → Set ℓ′) : Set (suc ℓ ⊔ ℓ′) where
+record RawChoice (F : Set↑ ℓ↑) : Setω where
   infixr 3 _<|>_ _∣_
   field
     _<|>_ : F A → F A → F A

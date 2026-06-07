@@ -13,10 +13,10 @@ open import Codata.Sized.Covec using (Covec; _∷_; []; map; replicate; ap)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
 
-functor : ∀ {ℓ i n} → RawFunctor {ℓ} (λ A → Covec A n i)
+functor : ∀ {i n} → RawFunctor (λ A → Covec A n i)
 functor = record { _<$>_ = map }
 
-applicative : ∀ {ℓ i n} → RawApplicative {ℓ} (λ A → Covec A n i)
+applicative : ∀ {i n} → RawApplicative (λ A → Covec A n i)
 applicative = record
   { rawFunctor = functor
   ; pure = replicate _

@@ -35,13 +35,13 @@ module _ (M : RawMonoid c ℓ) where
 ------------------------------------------------------------------------
 -- Basic implementation using supplied defaults
 
-foldableWithDefaults : RawFoldableWithDefaults {a} (λ A → Vec A n)
+foldableWithDefaults : RawFoldableWithDefaults (λ A → Vec A n)
 foldableWithDefaults = record { foldMap = λ M → foldMap M }
 
 ------------------------------------------------------------------------
 -- Specialised version using optimised implementations
 
-foldable : RawFoldable {a} (λ A → Vec A n)
+foldable : RawFoldable (λ A → Vec A n)
 foldable = record
   { foldMap = λ M → foldMap M
   ; foldr = foldr′

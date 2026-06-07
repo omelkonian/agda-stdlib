@@ -11,31 +11,33 @@ module Effect.Monad.Writer.Transformer.Base where
 open import Algebra using (RawMonoid)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Unit.Polymorphic using (⊤; tt)
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Function.Base using (id; _∘′_)
-open import Level using (Level; suc; _⊔_)
+open import Level using (Level; Setω; suc; _⊔_)
 
 private
   variable
-    w f g : Level
-    A : Set g
-    M : Set w → Set g
-    𝕎 : RawMonoid w g
+    w f a : Level
+    ℓ↑ : Level↑
+    A : Set a
+    M : Set↑ ℓ↑
+    𝕎 : RawMonoid w f
 
 ------------------------------------------------------------------------
 -- Writer monad operations
 
 record RawMonadWriter
        (𝕎 : RawMonoid w f)
-       (M : Set w → Set g)
-       : Set (suc w ⊔ g) where
+       (M : Set↑ ℓ↑)
+       : Setω where
   open RawMonoid 𝕎 renaming (Carrier to W)
   field
     writer : W × A → M A
     listen : M A → M (W × A)
     pass   : M ((W → W) × A) → M A
 
-  tell : W → M ⊤
+  tell : W → M (⊤ {f})
   tell w = writer (w , tt)
 
 ------------------------------------------------------------------------
@@ -43,9 +45,10 @@ record RawMonadWriter
 
 record WriterT
        (𝕎 : RawMonoid w f)
-       (M : Set w → Set g)
-       (A : Set w)
-       : Set (w ⊔ g) where
+       (M : Set↑ ℓ↑)
+       {a : Level}
+       (A : Set a)
+       : Set (w ⊔ ℓ↑ (w ⊔ a)) where
   constructor mkWriterT
   open RawMonoid 𝕎 renaming (Carrier to W)
   field runWriterT : W → M (W × A)

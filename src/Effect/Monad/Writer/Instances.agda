@@ -8,19 +8,50 @@
 
 module Effect.Monad.Writer.Instances where
 
+open import Algebra using (RawMonoid)
+open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
+open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Empty using (RawEmpty)
+open import Effect.Functor using (RawFunctor)
+open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus)
 open import Effect.Monad.Writer.Transformer
+open import Level using (Level)
+
+private
+  variable
+    w f : Level
+    𝕎 : RawMonoid w f
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 instance
-  writerTFunctor = λ {s} {S} {f} {M} {{fun}} {{mo}} → functor {s} {S} {f} {M} {mo} fun
-  writerTApplicative = λ {s} {S} {f} {M} {{mo}} {{mon}} → applicative {s} {S} {f} {M} {mo} mon
-  writerTEmpty = λ {s} {S} {f} {M} {{e}} {{mo}} → empty {s} {S} {f} {M} {mo} e
-  writerTChoice = λ {s} {S} {f} {M} {{ch}} {{mo}} → choice {s} {S} {f} {M} {mo} ch
-  writerTApplicativeZero = λ {s} {S} {f} {M} {{mo}} {{mon}} → applicativeZero {s} {S} {f} {M} {mo} mon
-  writerTAlternative = λ {s} {S} {f} {M} {{mo}} {{mpl}} → alternative {s} {S} {f} {M} {mo} mpl
-  writerTMonad = λ {s} {S} {f} {M} {{mo}} {{mon}} → monad {s} {S} {f} {M} {mo} mon
-  writerTMonadZero = λ {s} {S} {f} {M} {{mo}} {{mz}} → monadZero {s} {S} {f} {M} {mo} mz
-  writerTMonadPlus = λ {s} {S} {f} {M} {{mo}} {{mpl}} → monadPlus {s} {S} {f} {M} {mo} mpl
-  writerTMonadT = λ {s} {S} {f} {M} {{mo}} {{mon}} → monadT {s} {S} {f} {M} {mo} mon
-  writerTMonadWriter = λ {s} {S} {f} {M} {{mo}} {{mon}} → monadWriter {s} {S} {f} {M} {mo} mon
-  writerTLiftReaderT = λ {s} {S₁} {S₂} {f} {g} {M} {{fun}} {{mw}} → liftReaderT {s} {S₁} {S₂} {f} {g} {M} fun mw
-  writerTLiftStateT = λ {s} {S₁} {S₂} {f} {g} {M} {{fun}} {{mw}} → liftStateT {s} {S₁} {S₂} {f} {g} {M} fun mw
+  writerTFunctor : ⦃ RawFunctor M ⦄ → RawFunctor (WriterT 𝕎 M)
+  writerTFunctor ⦃ fun ⦄ = functor fun
+
+  writerTEmpty : ⦃ RawEmpty M ⦄ → RawEmpty (WriterT 𝕎 M)
+  writerTEmpty ⦃ e ⦄ = empty e
+
+  writerTChoice : ⦃ RawChoice M ⦄ → RawChoice (WriterT 𝕎 M)
+  writerTChoice ⦃ ch ⦄ = choice ch
+
+  writerTApplicative : ⦃ RawApplicative M ⦄ → RawApplicative (WriterT 𝕎 M)
+  writerTApplicative ⦃ app ⦄ = applicative app
+
+  writerTApplicativeZero : ⦃ RawApplicativeZero M ⦄ → RawApplicativeZero (WriterT 𝕎 M)
+  writerTApplicativeZero ⦃ az ⦄ = applicativeZero az
+
+  writerTAlternative : ⦃ RawAlternative M ⦄ → RawAlternative (WriterT 𝕎 M)
+  writerTAlternative ⦃ alt ⦄ = alternative alt
+
+  writerTMonad : ⦃ RawMonad M ⦄ → RawMonad (WriterT 𝕎 M)
+  writerTMonad ⦃ mon ⦄ = monad mon
+
+  writerTMonadZero : ⦃ RawMonadZero M ⦄ → RawMonadZero (WriterT 𝕎 M)
+  writerTMonadZero ⦃ mz ⦄ = monadZero mz
+
+  writerTMonadPlus : ⦃ RawMonadPlus M ⦄ → RawMonadPlus (WriterT 𝕎 M)
+  writerTMonadPlus ⦃ mpl ⦄ = monadPlus mpl
+
+  writerTMonadWriter : ⦃ RawMonad M ⦄ → RawMonadWriter 𝕎 (WriterT 𝕎 M)
+  writerTMonadWriter ⦃ mon ⦄ = monadWriter mon

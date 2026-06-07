@@ -10,17 +10,21 @@
 
 module Effect.Functor where
 
-open import Data.Unit.Polymorphic.Base using (⊤)
+open import Data.Unit.Polymorphic.Base using (⊤; tt)
+open import Effect.Core using (Level↑; Set↑; ℓ↑)
 open import Function.Base using (const; flip)
-open import Level using (Level; suc; _⊔_)
+open import Level using (Level; Setω)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_)
 
 private
   variable
-    ℓ ℓ′ ℓ″ : Level
-    A B X Y : Set ℓ
+    ℓ ℓ′ ℓ″ ℓᵤ : Level
+    A : Set ℓ
+    B : Set ℓ′
+    X : Set ℓ
+    Y : Set ℓ′
 
-record RawFunctor (F : Set ℓ → Set ℓ′) : Set (suc ℓ ⊔ ℓ′) where
+record RawFunctor (F : Set↑ ℓ↑) : Setω where
   infixl 4 _<$>_ _<$_
   infixl 1 _<&>_
   field
@@ -32,15 +36,17 @@ record RawFunctor (F : Set ℓ → Set ℓ′) : Set (suc ℓ ⊔ ℓ′) where
   _<&>_ : F A → (A → B) → F B
   _<&>_ = flip _<$>_
 
-  ignore : F A → F ⊤
-  ignore = _ <$_
+  ignore : F A → F (⊤ {ℓᵤ})
+  ignore fa = const tt <$> fa
 
 -- A functor morphism from F₁ to F₂ is an operation op such that
 -- op (F₁ f x) ≡ F₂ f (op x)
 
-record Morphism {F₁ : Set ℓ → Set ℓ′} {F₂ : Set ℓ → Set ℓ″}
+record Morphism {ℓ↑₁ ℓ↑₂ : Level↑}
+                {F₁ : Set↑ ℓ↑₁}
+                {F₂ : Set↑ ℓ↑₂}
                 (fun₁ : RawFunctor F₁)
-                (fun₂ : RawFunctor F₂) : Set (suc ℓ ⊔ ℓ′ ⊔ ℓ″) where
+                (fun₂ : RawFunctor F₂) : Setω where
   open RawFunctor
   field
     op     : F₁ X → F₂ X

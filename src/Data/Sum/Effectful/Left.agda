@@ -12,21 +12,18 @@ module Data.Sum.Effectful.Left {a} (A : Set a) (b : Level) where
 
 open import Data.Sum.Base using (map₂ ; inj₁ ; inj₂; _⊎_; [_,_]′)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Set↑)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative
   using (RawApplicative; RawApplicativeZero; RawAlternative)
-open import Effect.Monad using (RawMonad; module Join)
-open import Function.Base using (const; flip; _∘_; _∘′_; _$_; _|>′_)
-
--- To minimize the universe level of the RawFunctor, we require that
--- elements of B are "lifted" to a copy of B at a higher universe level
--- (a ⊔ b). See the examples for how this is done.
+open import Effect.Monad using (RawMonad)
+open import Function.Base using (const; flip; _∘_; _∘′_; _$_; _|>′_; id)
 
 ------------------------------------------------------------------------
 -- Left-biased monad instance for _⊎_
 
-Sumₗ : Set (a ⊔ b) → Set (a ⊔ b)
+Sumₗ : ∀ {ℓ} → Set ℓ → Set (a ⊔ ℓ)
 Sumₗ B = A ⊎ B
 
 functor : RawFunctor Sumₗ
@@ -63,27 +60,27 @@ monad = record
   ; _>>=_ = [ const ∘′ inj₁ , _|>′_ ]′
   }
 
-join : {B : Set (a ⊔ b)} → Sumₗ (Sumₗ B) → Sumₗ B
-join = Join.join monad
+join : ∀ {ℓ} {B : Set ℓ} → Sumₗ (Sumₗ B) → Sumₗ B
+join = [ inj₁ , id ]′
 
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module TraversableA {F} (App : RawApplicative {a ⊔ b} {a ⊔ b} F) where
+module TraversableA {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A} → Sumₗ (F A) → F (Sumₗ A)
+  sequenceA : ∀ {ℓ} {C : Set ℓ} → Sumₗ (F C) → F (Sumₗ C)
   sequenceA (inj₁ a) = pure (inj₁ a)
   sequenceA (inj₂ x) = inj₂ <$> x
 
-  mapA : ∀ {A B} → (A → F B) → Sumₗ A → F (Sumₗ B)
+  mapA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → (C → F D) → Sumₗ C → F (Sumₗ D)
   mapA f = sequenceA ∘ map₂ f
 
-  forA : ∀ {A B} → Sumₗ A → (A → F B) → F (Sumₗ B)
+  forA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → Sumₗ C → (C → F D) → F (Sumₗ D)
   forA = flip mapA
 
-module TraversableM {M} (Mon : RawMonad {a ⊔ b} {a ⊔ b} M) where
+module TraversableM {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   open RawMonad Mon
 

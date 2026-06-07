@@ -11,7 +11,6 @@
 
 module Effect.Applicative.Indexed where
 
-open import Effect.Functor using (RawFunctor)
 open import Data.Product.Base using (_×_; _,_)
 open import Function.Base using (const; constᵣ)
 open import Level using (Level; suc; _⊔_)
@@ -41,15 +40,9 @@ record RawIApplicative {I : Set i} (F : IFun I f) :
     pure : ∀ {i} → A → F i i A
     _⊛_  : ∀ {i j k} → F i j (A → B) → F j k A → F i k B
 
-  rawFunctor : ∀ {i j} → RawFunctor (F i j)
-  rawFunctor = record
-    { _<$>_ = λ g x → pure g ⊛ x
-    }
-
-  private
-    open module RF {i j : I} =
-           RawFunctor (rawFunctor {i = i} {j = j})
-           public
+  infixl 4 _<$>_
+  _<$>_ : ∀ {i j} → (A → B) → F i j A → F i j B
+  g <$> x = pure g ⊛ x
 
   _<⊛_ : ∀ {i j k} → F i j A → F j k B → F i k A
   x <⊛ y = const <$> x ⊛ y

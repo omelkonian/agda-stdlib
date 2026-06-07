@@ -47,7 +47,7 @@ open import Relation.Binary.Structures using (IsPreorder)
 import Relation.Binary.Reasoning.Preorder as ≲-Reasoning
 
 private
-  open module ListMonad {ℓ} = RawMonad (monad {ℓ = ℓ})
+  open module ListMonad = RawMonad monad
 
   variable
     a b p q : Level

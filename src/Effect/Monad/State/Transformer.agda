@@ -13,6 +13,7 @@ open import Algebra using (RawMonoid)
 open import Data.Product.Base using (_×_; _,_; map₂; proj₁; proj₂)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
@@ -23,10 +24,12 @@ open import Level using (Level; _⊔_)
 
 private
   variable
-    f s : Level
-    A B : Set s
+    s a b : Level
+    ℓ↑ : Level↑
+    A : Set a
+    B : Set b
     S S₁ S₂ : Set s
-    M : Set s → Set f
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Re-export the basic type and definitions
@@ -105,11 +108,11 @@ monadPlus M = record
 ------------------------------------------------------------------------
 -- State monad transformer specifics
 
-monadT : RawMonadT {f = s} {g₁ = f} {g₂ = s ⊔ f} (StateT S)
-monadT M = record
+monadTd : ∀ {ℓ↑ₘ} {M : Set↑ ℓ↑ₘ} → RawMonad M → RawMonadTd M (StateT S M)
+monadTd MM = record
   { lift = λ ma → mkStateT (λ s → (s ,_) <$> ma)
-  ; rawMonad = monad M
-  } where open RawMonad M
+  ; rawMonad = monad MM
+  } where open RawMonad MM
 
 monadState : RawMonad M → RawMonadState S (StateT S M)
 monadState M = record
@@ -120,13 +123,13 @@ monadState M = record
 ------------------------------------------------------------------------
 -- State monad transformer specifics
 
-liftStateT : RawMonad M →
+liftStateT : ∀ {s₂} {S₂ : Set s₂} → RawMonad M →
              RawMonadState S₁ M →
              RawMonadState S₁ (StateT S₂ M)
-liftStateT M Mon = record
+liftStateT {S₂ = S₂} M Mon = record
   { gets   = λ f₁ → lift (gets f₁)
   ; modify = λ f₁ → lift (modify f₁)
-  } where open RawMonadTd (monadT M) using (lift); open RawMonadState Mon
+  } where open RawMonadTd (monadTd {S = S₂} M) using (lift); open RawMonadState Mon
 
 open import Effect.Monad.Reader.Transformer.Base
 
@@ -139,7 +142,7 @@ liftReaderT Mon = record
 
 open import Effect.Monad.Writer.Transformer.Base
 
-liftWriterT : (MS : RawMonoid s f) →
+liftWriterT : (MS : RawMonoid s a) →
               RawFunctor M →
               RawMonadState S M →
               RawMonadState S (WriterT MS M)

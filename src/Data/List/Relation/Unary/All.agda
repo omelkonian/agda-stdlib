@@ -16,6 +16,7 @@ open import Data.Product.Base as Product
   using (∃; -,_; _×_; _,_; proj₁; proj₂; uncurry)
 open import Data.Sum.Base as Sum using (_⊎_; inj₁; inj₂)
 open import Effect.Applicative
+open import Effect.Core using (Set↑)
 open import Effect.Monad
 open import Function.Base using (_∘_; _∘′_; id; const)
 open import Level using (Level; _⊔_)
@@ -149,7 +150,7 @@ pxs [ i ]≔ px = pxs [ i ]%= const px
 -- Traversable-like functions
 
 module _ (p : Level) {A : Set a} {P : Pred A (a ⊔ p)}
-         {F : Set (a ⊔ p) → Set (a ⊔ p)}
+         {ℓ↑} {F : Set↑ ℓ↑}
          (App : RawApplicative F)
          where
 
@@ -166,7 +167,7 @@ module _ (p : Level) {A : Set a} {P : Pred A (a ⊔ p)}
   forA qxs f = mapA f qxs
 
 module _ (p : Level) {A : Set a} {P : Pred A (a ⊔ p)}
-         {M : Set (a ⊔ p) → Set (a ⊔ p)}
+         {ℓ↑} {M : Set↑ ℓ↑}
          (Mon : RawMonad M)
          where
 

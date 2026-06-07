@@ -24,7 +24,7 @@ open import Function.Base using (_∘_; _∘′_; _$_)
 
 open import Effect.Monad using (RawMonad)
 import Data.List.Effectful as List
-open RawMonad (List.monad {Level.zero})
+open RawMonad List.monad
 
 import Data.Nat.Properties as ℕ
 open import Data.List.Extrema.Core ℕ.≤-totalOrder using (⊓ᴸ)

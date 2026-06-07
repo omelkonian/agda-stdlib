@@ -16,17 +16,17 @@ open import Effect.Applicative using (RawApplicative)
 open import Effect.Comonad using (RawComonad)
 open import Function.Base using (_∘′_)
 
-functor : ∀ {ℓ i} → RawFunctor {ℓ} (λ A → Stream A i)
+functor : ∀ {i} → RawFunctor (λ A → Stream A i)
 functor = record { _<$>_ = λ f → map f }
 
-applicative : ∀ {ℓ i} → RawApplicative {ℓ} (λ A → Stream A i)
+applicative : ∀ {i} → RawApplicative (λ A → Stream A i)
 applicative = record
   { rawFunctor = functor
   ; pure = repeat
   ; _<*>_  = ap
   }
 
-comonad : ∀ {ℓ} → RawComonad {ℓ} (λ A → Stream A _)
+comonad : RawComonad (λ A → Stream A _)
 comonad = record
   { extract = head
   ; extend  = unfold ∘′ < tail ,_>

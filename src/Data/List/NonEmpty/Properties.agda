@@ -44,9 +44,9 @@ private
     a p : Level
     A B C : Set a
 
-  open module LMo {a} = RawMonad {f = a} listMonad
+  open module LMo = RawMonad listMonad
     using () renaming (_>>=_ to _⋆>>=_)
-  open module L⁺Mo {a} = RawMonad {f = a} list⁺Monad
+  open module L⁺Mo = RawMonad list⁺Monad
 
 ------------------------------------------------------------------------
 -- toList

@@ -13,18 +13,21 @@ open import Algebra using (RawMonoid)
 open import Data.Product.Base using (_×_; _,_; proj₂; map₂)
 open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor using (RawFunctor)
-open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus; RawMonadT)
+open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus; RawMonadTd)
 open import Function.Base using (_∘′_; const; _$_)
-open import Level using (Level)
+open import Level using (Level; _⊔_)
 
 private
   variable
-    w g g₁ g₂ : Level
-    A B : Set w
-    M : Set w → Set g
-    𝕎 : RawMonoid w g
+    w f a b : Level
+    ℓ↑ : Level↑
+    A : Set a
+    B : Set b
+    M : Set↑ ℓ↑
+    𝕎 : RawMonoid w f
 
 ------------------------------------------------------------------------
 -- Re-export the basic type definitions
@@ -56,7 +59,7 @@ choice M = record
             <|> WriterT.runWriterT ma₂ w
   } where open RawChoice M
 
-module _ {𝕎 : RawMonoid w g} where
+module _ {𝕎 : RawMonoid w f} where
 
   open RawMonoid 𝕎 renaming (Carrier to W)
 
@@ -103,14 +106,14 @@ module _ {𝕎 : RawMonoid w g} where
     ; rawChoice = choice rawChoice
     } where open RawMonadPlus M
 
-  ----------------------------------------------------------------------
+  ------------------------------------------------------------------------
   -- Monad writer transformer specifics
 
-  monadT : RawMonadT {g₁ = g₁} {g₂ = _} (WriterT 𝕎)
-  monadT M = record
+  monadTd : ∀ {ℓ↑ₘ} {M : Set↑ ℓ↑ₘ} → RawMonad M → RawMonadTd M (WriterT 𝕎 M)
+  monadTd MM = record
     { lift = mkWriterT ∘′ λ ma w → (w ,_) <$> ma
-    ; rawMonad = monad M
-    } where open RawMonad M
+    ; rawMonad = monad MM
+    } where open RawMonad MM
 
   monadWriter : RawMonad M → RawMonadWriter 𝕎 (WriterT 𝕎 M)
   monadWriter M = record
@@ -123,11 +126,11 @@ module _ {𝕎 : RawMonoid w g} where
            pure (f w , a)
     } where open RawMonad M
 
-module _ {𝕎₁ : RawMonoid w g₁} where
+module _ {𝕎₁ : RawMonoid w f} where
 
   open RawMonoid 𝕎₁ renaming (Carrier to W₁)
 
-  liftWriterT : (𝕎₂ : RawMonoid w g₂) →
+  liftWriterT : ∀ {f₂} (𝕎₂ : RawMonoid w f₂) →
                 RawFunctor M →
                 RawMonadWriter 𝕎₁ M →
                 RawMonadWriter 𝕎₁ (WriterT 𝕎₂ M)
@@ -138,11 +141,12 @@ module _ {𝕎₁ : RawMonoid w g₁} where
     } where open RawMonadWriter MWrite
             open RawFunctor M
 
+  open import Effect.Monad.Reader.Transformer.Base
+
   private
     variable
-      W₂ : Set g₂
-
-  open import Effect.Monad.Reader.Transformer.Base
+      r : Level
+      W₂ : Set r
 
   liftReaderT : RawFunctor M →
                 RawMonadWriter 𝕎₁ M →
@@ -155,10 +159,11 @@ module _ {𝕎₁ : RawMonoid w g₁} where
 
   open import Effect.Monad.State.Transformer.Base
 
-  liftStateT : RawFunctor M →
+  liftStateT : ∀ {s₂} {S₂ : Set s₂} →
+               RawFunctor M →
                RawMonadWriter 𝕎₁ M →
-               RawMonadWriter 𝕎₁ (StateT W₂ M)
-  liftStateT M MWrite = record
+               RawMonadWriter 𝕎₁ (StateT S₂ M)
+  liftStateT {S₂ = S₂} M MWrite = record
     { writer = λ x → mkStateT λ w₂ → (w₂ ,_) <$>
                  writer x
     ; listen = λ mx → mkStateT λ w₂ → (w₂ ,_) <$>

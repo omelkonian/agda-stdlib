@@ -13,21 +13,24 @@ module Effect.Monad where
 open import Data.Bool.Base using (Bool; true; false; not)
 open import Data.Unit.Polymorphic.Base using (⊤)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑; ℓ↑; ℓ↑′)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Applicative as App
   using (RawApplicative; RawApplicativeZero; mkRawApplicative; RawAlternative)
-open import Function.Base using (id; flip; _$′_; _∘′_)
-open import Level using (Level; suc; _⊔_)
+open import Function.Base using (id; flip; _∘′_)
+open import Level using (Level; Setω)
 
 private
   variable
-    f g g₁ g₂ : Level
-    A B C : Set f
+    ℓ ℓ′ ℓᵤ : Level
+    A : Set ℓ
+    B : Set ℓ′
+    C : Set ℓ
 
 ------------------------------------------------------------------------
 -- The type of raw monads
 
-record RawMonad (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawMonad (F : Set↑ ℓ↑) : Setω where
   infixl 1 _>>=_ _>>_ _>=>_
   infixr 1 _=<<_ _<=<_
   field
@@ -42,25 +45,22 @@ record RawMonad (F : Set f → Set g) : Set (suc f ⊔ g) where
   _=<<_ : (A → F B) → F A → F B
   _=<<_ = flip _>>=_
 
-  Kleisli : Set f → Set f → Set (f ⊔ g)
-  Kleisli A B = A → F B
-
-  _>=>_ : Kleisli A B → Kleisli B C → Kleisli A C
+  _>=>_ : (A → F B) → (B → F C) → (A → F C)
   (f >=> g) a = f a >>= g
 
-  _<=<_ : Kleisli B C → Kleisli A B → Kleisli A C
+  _<=<_ : (B → F C) → (A → F B) → (A → F C)
   _<=<_ = flip _>=>_
 
-  when : Bool → F ⊤ → F ⊤
+  when : Bool → F (⊤ {ℓᵤ}) → F (⊤ {ℓᵤ})
   when true m = m
   when false m = pure _
 
-  unless : Bool → F ⊤ → F ⊤
+  unless : Bool → F (⊤ {ℓᵤ}) → F (⊤ {ℓᵤ})
   unless = when ∘′ not
 
--- When level g=f, a join/μ operator is definable
+-- When the level function is the identity, a join/μ operator is definable
 
-module Join {F : Set f → Set f} (M : RawMonad F) where
+module Join {F : Set↑ id} (M : RawMonad F) where
   open RawMonad M
 
   join : F (F A) → F A
@@ -74,21 +74,18 @@ module _ where
   open RawApplicative
 
   mkRawMonad :
-    (F : Set f → Set g) →
-    (pure : ∀ {A} → A → F A) →
-    (bind : ∀ {A B} → F A → (A → F B) → F B) →
+    (F : Set↑ ℓ↑) →
+    (pure : ∀ {ℓ} {A : Set ℓ} → A → F A) →
+    (bind : ∀ {ℓ ℓ′} {A : Set ℓ} {B : Set ℓ′} → F A → (A → F B) → F B) →
     RawMonad F
   mkRawMonad F pure _>>=_ .rawApplicative =
-    mkRawApplicative _ pure $′ λ mf mx → do
-      f ← mf
-      x ← mx
-      pure (f x)
+    mkRawApplicative _ pure (λ mf mx → mf >>= λ f → mx >>= λ x → pure (f x))
   mkRawMonad F pure _>>=_ ._>>=_ = _>>=_
 
 ------------------------------------------------------------------------
 -- The type of raw monads with a zero
 
-record RawMonadZero (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawMonadZero (F : Set↑ ℓ↑) : Setω where
   field
     rawMonad : RawMonad F
     rawEmpty : RawEmpty F
@@ -105,7 +102,7 @@ record RawMonadZero (F : Set f → Set g) : Set (suc f ⊔ g) where
 ------------------------------------------------------------------------
 -- The type of raw monadplus
 
-record RawMonadPlus (F : Set f → Set g) : Set (suc f ⊔ g) where
+record RawMonadPlus (F : Set↑ ℓ↑) : Setω where
   field
     rawMonadZero : RawMonadZero F
     rawChoice    : RawChoice F
@@ -123,12 +120,14 @@ record RawMonadPlus (F : Set f → Set g) : Set (suc f ⊔ g) where
 -- The type of raw monad transformer
 
 -- F has been RawMonadT'd as TF
-record RawMonadTd (F : Set f → Set g₁) (TF : Set f → Set g₂) : Set (suc f ⊔ g₁ ⊔ g₂) where
+record RawMonadTd (F : Set↑ ℓ↑) (TF : Set↑ ℓ↑′) : Setω where
   field
     lift : F A → TF A
     rawMonad : RawMonad TF
 
   open RawMonad rawMonad public
 
-RawMonadT : (T : (Set f → Set g₁) → (Set f → Set g₂)) → Set (suc f ⊔ suc g₁ ⊔ g₂)
-RawMonadT T = ∀ {M} → RawMonad M → RawMonadTd M (T M)
+-- F maps the inner monad's Level↑ to the transformed monad's Level↑
+-- T maps a Set↑ (using ℓ↑ₘ) to another Set↑ (using F ℓ↑ₘ)
+RawMonadT : (F : Level↑ → Level↑) → (∀ {ℓ↑ₘ : Level↑} → Set↑ ℓ↑ₘ → Set↑ (F ℓ↑ₘ)) → Setω
+RawMonadT F T = ∀ {ℓ↑ₘ : Level↑} {M : Set↑ ℓ↑ₘ} → RawMonad M → RawMonadTd M (T M)

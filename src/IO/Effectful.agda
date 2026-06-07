@@ -8,32 +8,27 @@
 
 module IO.Effectful where
 
-open import Level using (Level; _⊔_)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
 open import Effect.Monad using (RawMonad)
 
 open import IO.Base
 
-private
-  variable
-    f : Level
-
 ------------------------------------------------------------------------
 -- Structure
 
-functor : RawFunctor {f} IO
-functor = record { _<$>_ = _<$>_ }
+functor : RawFunctor IO
+functor = record { _<$>_ = fmap }
 
-applicative : RawApplicative {f} IO
+applicative : RawApplicative IO
 applicative = record
   { rawFunctor = functor
   ; pure = pure
-  ; _<*>_ = _<*>_
+  ; _<*>_ = ap
   }
 
-monad : RawMonad {f} IO
+monad : RawMonad IO
 monad = record
   { rawApplicative = applicative
-  ; _>>=_ = _>>=_
+  ; _>>=_ = _>>=ˢ_
   }

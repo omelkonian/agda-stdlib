@@ -12,7 +12,18 @@ open import Data.Maybe.Effectful
   using (functor; applicative; applicativeZero; alternative
         ; monad; monadZero; monadPlus)
 import Data.Maybe.Effectful.Transformer as Trans
-  using (functor; applicative; monad; monadT)
+  using (functor; applicative; monad)
+open import Data.Maybe.Effectful.Transformer using (MaybeT)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Functor using (RawFunctor)
+open import Effect.Applicative using (RawApplicative)
+open import Effect.Monad using (RawMonad)
+open import Level using (Level)
+
+private
+  variable
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 instance
   -- Maybe
@@ -24,7 +35,9 @@ instance
   maybeMonadZero = monadZero
   maybeMonadPlus = monadPlus
   -- MaybeT
-  maybeTFunctor = λ {f} {g} {M} {{inst}} → Trans.functor {f} {g} {M} inst
-  maybeTApplicative = λ {f} {g} {M} {{inst}} → Trans.applicative {f} {g} {M} inst
-  maybeTMonad = λ {f} {g} {M} {{inst}} → Trans.monad {f} {g} {M} inst
-  maybeTMonadT = λ {f} {g} {M} {{inst}} → Trans.monadT {f} {g} {M} inst
+  maybeTFunctor : ⦃ RawFunctor M ⦄ → RawFunctor (MaybeT M)
+  maybeTFunctor ⦃ fun ⦄ = Trans.functor fun
+  maybeTApplicative : ⦃ RawApplicative M ⦄ → RawApplicative (MaybeT M)
+  maybeTApplicative ⦃ app ⦄ = Trans.applicative app
+  maybeTMonad : ⦃ RawMonad M ⦄ → RawMonad (MaybeT M)
+  maybeTMonad ⦃ mon ⦄ = Trans.monad mon

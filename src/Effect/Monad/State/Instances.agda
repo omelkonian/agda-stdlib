@@ -8,21 +8,50 @@
 
 module Effect.Monad.State.Instances where
 
+open import Algebra using (RawMonoid)
+open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Empty using (RawEmpty)
+open import Effect.Functor using (RawFunctor)
+open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
+open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus)
 open import Effect.Monad.State.Transformer
+open import Level using (Level)
+
+private
+  variable
+    s : Level
+    S S₁ : Set s
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 instance
-  stateTFunctor = λ {s} {S} {f} {M} {{fun}} → functor {s} {S} {f} {M} fun
-  stateTApplicative = λ {s} {S} {f} {M} {{mon}} → applicative {s} {S} {f} {M} mon
-  stateTEmpty = λ {s} {S} {f} {M} {{e}} → empty {s} {S} {f} {M} e
-  stateTChoice = λ {s} {S} {f} {M} {{ch}} → choice {s} {S} {f} {M} ch
-  stateTApplicativeZero = λ {s} {S} {f} {M} {{mon}} → applicativeZero {s} {S} {f} {M} mon
-  stateTAlternative = λ {s} {S} {f} {M} {{mpl}} → alternative {s} {S} {f} {M} mpl
-  stateTMonad = λ {s} {S} {f} {M} {{mon}} → monad {s} {S} {f} {M} mon
-  stateTMonadZero = λ {s} {S} {f} {M} {{mz}} → monadZero {s} {S} {f} {M} mz
-  stateTMonadPlus = λ {s} {S} {f} {M} {{mpl}} → monadPlus {s} {S} {f} {M} mpl
-  stateTMonadT = λ {s} {S} {f} {M} {{mon}} → monadT {s} {S} {f} {M} mon
-  stateTMonadState = λ {s} {S} {f} {M} {{mon}} → monadState {s} {S} {f} {M} mon
-  stateTLiftReaderT = λ {R} {s} {S} {f} {M} {{ms}} → liftReaderT {R} {s} {S} {f} {M} ms
-  stateTLiftWriterT = λ {R} {s} {S} {f} {M} {{fun}} {{mo}} {{ms}} → liftWriterT {R} {s} {S} {f} {M} mo fun ms
-  -- the following instances conflicts with stateTMonadState so we don't include it
-  -- stateTLiftStateT = λ {s} {S₁} {S₂} {f} {M} {{mon}} {{ms}} → liftStateT {s} {S₁} {S₂} {f} {M} mon ms
+  stateTFunctor : ⦃ RawFunctor M ⦄ → RawFunctor (StateT S M)
+  stateTFunctor ⦃ fun ⦄ = functor fun
+
+  stateTApplicative : ⦃ RawMonad M ⦄ → RawApplicative (StateT S M)
+  stateTApplicative ⦃ mon ⦄ = applicative mon
+
+  stateTEmpty : ⦃ RawEmpty M ⦄ → RawEmpty (StateT S M)
+  stateTEmpty ⦃ e ⦄ = empty e
+
+  stateTChoice : ⦃ RawChoice M ⦄ → RawChoice (StateT S M)
+  stateTChoice ⦃ ch ⦄ = choice ch
+
+  stateTApplicativeZero : ⦃ RawMonadZero M ⦄ → RawApplicativeZero (StateT S M)
+  stateTApplicativeZero ⦃ mz ⦄ = applicativeZero mz
+
+  stateTAlternative : ⦃ RawMonadPlus M ⦄ → RawAlternative (StateT S M)
+  stateTAlternative ⦃ mpl ⦄ = alternative mpl
+
+  stateTMonad : ⦃ RawMonad M ⦄ → RawMonad (StateT S M)
+  stateTMonad ⦃ mon ⦄ = monad mon
+
+  stateTMonadZero : ⦃ RawMonadZero M ⦄ → RawMonadZero (StateT S M)
+  stateTMonadZero ⦃ mz ⦄ = monadZero mz
+
+  stateTMonadPlus : ⦃ RawMonadPlus M ⦄ → RawMonadPlus (StateT S M)
+  stateTMonadPlus ⦃ mpl ⦄ = monadPlus mpl
+
+  stateTMonadState : ⦃ RawMonad M ⦄ → RawMonadState S (StateT S M)
+  stateTMonadState ⦃ mon ⦄ = monadState mon

@@ -21,7 +21,7 @@ open import Relation.Nullary.Negation.Core using (¬_; contradiction)
 open import Relation.Unary using (Pred; _∪_; _⊆_)
 open import Relation.Nullary.Negation.Core using (contradiction)
 
-open RawMonad (¬¬-Monad {a = 0ℓ})
+open RawMonad ¬¬-Monad
 
 private
   variable
@@ -59,7 +59,7 @@ _∪-Fin_ {P = P} {Q} (i , ¬p) (j , ¬q) = (i ⊔ j , helper)
 
 -- Inf commutes with binary sums (in the double-negation monad).
 
-commutes-with-∪ : ∀ {P Q} → Inf (P ∪ Q) → ¬ ¬ (Inf P ⊎ Inf Q)
+commutes-with-∪ : ∀ {ℓ} {P Q : Pred ℕ ℓ} → Inf (P ∪ Q) → ¬ ¬ (Inf P ⊎ Inf Q)
 commutes-with-∪ p∪q =
   call/cc λ ¬[p⊎q] →
   (λ ¬p ¬q → contradiction (¬p ∪-Fin ¬q) p∪q)
@@ -90,7 +90,7 @@ witness ¬fin ¬p = ¬fin (0 , λ i _ Pi → ¬p (i , Pi))
 -- Two different witnesses.
 
 twoDifferentWitnesses
-  : ∀ {P} → Inf P → ¬ ¬ ∃₂ λ m n → m ≢ n × P m × P n
+  : ∀ {ℓ} {P : Pred ℕ ℓ} → Inf P → ¬ ¬ ∃₂ λ m n → m ≢ n × P m × P n
 twoDifferentWitnesses inf =
   witness inf                     >>= λ w₁ →
   witness (up (1 + proj₁ w₁) inf) >>= λ w₂ →

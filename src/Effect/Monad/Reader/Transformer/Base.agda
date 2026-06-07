@@ -8,20 +8,23 @@
 
 module Effect.Monad.Reader.Transformer.Base {r} (R : Set r) where
 
-open import Level using (Level; suc; _⊔_)
+open import Effect.Core using (Level↑; Set↑)
+open import Level using (Level; Setω; suc; _⊔_)
 open import Function.Base using (id)
 
 private
   variable
-    g : Level
-    A : Set r
+    a : Level
+    ℓ↑ : Level↑
+    A : Set a
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Reader monad operations
 
 record RawMonadReader
-       (M : Set r → Set g)
-       : Set (suc r ⊔ g) where
+       (M : Set↑ ℓ↑)
+       : Setω where
   field
     reader : (R → A) → M A
     local  : (R → R) → M A → M A
@@ -33,9 +36,10 @@ record RawMonadReader
 -- Reader monad transformer
 
 record ReaderT
-       (M : Set r → Set g)
-       (A : Set r)
-       : Set (r ⊔ g) where
+       (M : Set↑ ℓ↑)
+       {a : Level}
+       (A : Set a)
+       : Set (r ⊔ ℓ↑ a) where
   constructor mkReaderT
   field runReaderT : R → M A
 open ReaderT public

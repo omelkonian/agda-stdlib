@@ -8,18 +8,21 @@
 
 module Effect.Monad.Reader where
 
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
-open import Effect.Monad using (RawMonad; module Join)
+open import Effect.Monad using (RawMonad)
 open import Effect.Monad.Identity as Id using (Identity; runIdentity)
-open import Level using (Level)
+open import Function.Base using (id)
+open import Level using (Level; _⊔_)
 
 import Effect.Monad.Reader.Transformer as Trans
 
 private
   variable
-    r : Level
-    R A : Set r
+    r a : Level
+    R : Set r
+    A : Set a
 
 ------------------------------------------------------------------------
 -- Re-export the monad reader operations
@@ -30,7 +33,7 @@ open Trans public
 ------------------------------------------------------------------------
 -- Reader monad
 
-Reader : (R A : Set r) → Set r
+Reader : (R : Set r) → Set↑ (r ⊔_)
 Reader R = Trans.ReaderT R Identity
 
 runReader : Reader R A → R → A
@@ -49,7 +52,7 @@ monad : RawMonad (Reader R)
 monad = Trans.monad Id.monad
 
 join : Reader R (Reader R A) → Reader R A
-join = Join.join monad
+join m = let open RawMonad monad in m >>= id
 
 ------------------------------------------------------------------------
 -- Reader monad specifics

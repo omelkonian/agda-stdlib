@@ -68,8 +68,8 @@ take (suc n) []       = Vec≤.[]
 take (suc n) (x ∷ xs) = x Vec≤.∷ take n (♭ xs)
 
 
-module ¬¬Monad {a} where
-  open RawMonad (¬¬-Monad {a}) public
+module ¬¬Monad where
+  open RawMonad ¬¬-Monad public
 open ¬¬Monad  -- we don't want the RawMonad content to be opened publicly
 
 ------------------------------------------------------------------------

@@ -11,19 +11,22 @@ module Effect.Monad.Reader.Transformer where
 
 open import Algebra using (RawMonoid)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative; RawApplicativeZero; RawAlternative)
-open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus; RawMonadT)
+open import Effect.Monad using (RawMonad; RawMonadZero; RawMonadPlus; RawMonadTd)
 open import Function.Base using (_∘′_; const; _$_)
 open import Level using (Level; _⊔_)
 
 private
   variable
-    r g g₁ g₂ : Level
+    r a b : Level
+    ℓ↑ : Level↑
     R R₁ R₂ : Set r
-    A B : Set r
-    M : Set r → Set g
+    A : Set a
+    B : Set b
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Re-export the basic type definitions
@@ -97,8 +100,8 @@ monadPlus M = record
 ------------------------------------------------------------------------
 -- Monad reader transformer specifics
 
-monadT : RawMonadT {g₁ = g₁} {g₂ = r ⊔ g₁} (ReaderT {r} R)
-monadT M = record
+monadTd : ∀ {ℓ↑ₘ} {M : Set↑ ℓ↑ₘ} → RawMonad M → RawMonadTd M (ReaderT R M)
+monadTd M = record
   { lift = mkReaderT ∘′ const
   ; rawMonad = monad M
   }
@@ -119,7 +122,7 @@ liftReaderT MRead = record
 open import Data.Product.Base using (_×_; _,_)
 open import Effect.Monad.Writer.Transformer.Base
 
-liftWriterT : (MR : RawMonoid r g) →
+liftWriterT : (MR : RawMonoid r a) →
               RawFunctor M →
               RawMonadReader R M →
               RawMonadReader R (WriterT MR M)
@@ -131,10 +134,11 @@ liftWriterT MR M MRead = record
 
 open import Effect.Monad.State.Transformer.Base
 
-liftStateT : RawFunctor M →
+liftStateT : ∀ {s₂} {S₂ : Set s₂} →
+             RawFunctor M →
              RawMonadReader R₁ M →
-             RawMonadReader R₁ (StateT R₂ M)
-liftStateT M MRead = record
+             RawMonadReader R₁ (StateT S₂ M)
+liftStateT {S₂ = S₂} M MRead = record
   { reader = λ k → mkStateT (λ s → (s ,_) <$> reader k)
   ; local = λ f mx → mkStateT (λ s → local f (runStateT mx s))
   } where open RawMonadReader MRead

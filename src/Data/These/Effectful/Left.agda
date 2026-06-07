@@ -32,8 +32,6 @@ open import Effect.Monad using (RawMonad)
 open Semigroup W using (Carrier; _∙_)
 open import Data.These.Effectful.Left.Base Carrier b public
 
-module _ {a b} {A : Set a} {B : Set b} where
-
 applicative : RawApplicative Theseₗ
 applicative = record
   { rawFunctor = functor
@@ -41,7 +39,7 @@ applicative = record
   ; _<*>_  = ap
   } where
 
-  ap : ∀ {A B} → Theseₗ (A → B) → Theseₗ A → Theseₗ B
+  ap : ∀ {a b} {A : Set a} {B : Set b} → Theseₗ (A → B) → Theseₗ A → Theseₗ B
   ap (this w)    t = this w
   ap (that f)    t = map₂ f t
   ap (these w f) t = map (w ∙_) f t
@@ -52,7 +50,7 @@ monad = record
   ; _>>=_  = bind
   } where
 
-  bind : ∀ {A B} → Theseₗ A → (A → Theseₗ B) → Theseₗ B
+  bind : ∀ {a b} {A : Set a} {B : Set b} → Theseₗ A → (A → Theseₗ B) → Theseₗ B
   bind (this w)    f = this w
   bind (that t)    f = f t
   bind (these w t) f = map₁ (w ∙_) (f t)

@@ -15,57 +15,52 @@ open import Effect.Applicative
 open import Effect.Monad
 open import Data.List.Base using ([])
 open import Function.Base using (_∘_)
-open import Level
 
 open import Reflection.TCM
 
-private
-  variable
-    ℓ : Level
-
-functor : RawFunctor {ℓ} TC
+functor : RawFunctor TC
 functor = record
   { _<$>_ = λ f mx → bindTC mx (pure ∘ f)
   }
 
-applicative : RawApplicative {ℓ} TC
+applicative : RawApplicative TC
 applicative = record
   { rawFunctor = functor
   ; pure = pure
   ; _<*>_  = λ mf mx → bindTC mf λ f → bindTC mx (pure ∘ f)
   }
 
-empty : RawEmpty {ℓ} TC
+empty : RawEmpty TC
 empty = record { empty = typeError [] }
 
-applicativeZero : RawApplicativeZero {ℓ} TC
+applicativeZero : RawApplicativeZero TC
 applicativeZero = record
   { rawApplicative = applicative
   ; rawEmpty = empty
   }
 
-choice : RawChoice {ℓ} TC
+choice : RawChoice TC
 choice = record { _<|>_ = catchTC }
 
-alternative : RawAlternative {ℓ} TC
+alternative : RawAlternative TC
 alternative = record
   { rawApplicativeZero = applicativeZero
   ; rawChoice = choice
   }
 
-monad : RawMonad {ℓ} TC
+monad : RawMonad TC
 monad = record
   { rawApplicative = applicative
   ; _>>=_  = bindTC
   }
 
-monadZero : RawMonadZero {ℓ} TC
+monadZero : RawMonadZero TC
 monadZero = record
   { rawMonad = monad
   ; rawEmpty = empty
   }
 
-monadPlus : RawMonadPlus {ℓ} TC
+monadPlus : RawMonadPlus TC
 monadPlus = record
   { rawMonadZero = monadZero
   ; rawChoice = choice

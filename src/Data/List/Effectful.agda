@@ -15,6 +15,7 @@ open import Data.List.Properties
   using (++-identityʳ; ++-assoc; map-cong; concatMap-cong; map-concatMap
         ; concatMap-pure)
 open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Set↑)
 open import Effect.Empty using (RawEmpty)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative
@@ -37,29 +38,29 @@ private
 ------------------------------------------------------------------------
 -- List applicative functor
 
-functor : RawFunctor {ℓ} List
+functor : RawFunctor List
 functor = record { _<$>_ = map }
 
-applicative : RawApplicative {ℓ} List
+applicative : RawApplicative List
 applicative = record
   { rawFunctor = functor
   ; pure = [_]
   ; _<*>_  = ap
   }
 
-empty : RawEmpty {ℓ} List
+empty : RawEmpty List
 empty = record { empty = [] }
 
-choice : RawChoice {ℓ} List
+choice : RawChoice List
 choice = record { _<|>_ = _++_ }
 
-applicativeZero : RawApplicativeZero {ℓ} List
+applicativeZero : RawApplicativeZero List
 applicativeZero = record
   { rawApplicative = applicative
   ; rawEmpty = empty
   }
 
-alternative : RawAlternative {ℓ} List
+alternative : RawAlternative List
 alternative = record
   { rawApplicativeZero = applicativeZero
   ; rawChoice = choice
@@ -68,7 +69,7 @@ alternative = record
 ------------------------------------------------------------------------
 -- List monad
 
-monad : ∀ {ℓ} → RawMonad {ℓ} List
+monad : RawMonad List
 monad = record
   { rawApplicative = applicative
   ; _>>=_  = flip concatMap
@@ -77,13 +78,13 @@ monad = record
 join : List (List A) → List A
 join = Join.join monad
 
-monadZero : ∀ {ℓ} → RawMonadZero {ℓ} List
+monadZero : RawMonadZero List
 monadZero = record
   { rawMonad = monad
   ; rawEmpty = empty
   }
 
-monadPlus : ∀ {ℓ} → RawMonadPlus {ℓ} List
+monadPlus : RawMonadPlus List
 monadPlus = record
   { rawMonadZero = monadZero
   ; rawChoice  = choice
@@ -92,21 +93,21 @@ monadPlus = record
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module TraversableA {f g F} (App : RawApplicative {f} {g} F) where
+module TraversableA {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A} → List (F A) → F (List A)
+  sequenceA : ∀ {a} {A : Set a} → List (F A) → F (List A)
   sequenceA []       = pure []
   sequenceA (x ∷ xs) = _∷_ <$> x <*> sequenceA xs
 
-  mapA : ∀ {a} {A : Set a} {B} → (A → F B) → List A → F (List B)
+  mapA : ∀ {a b} {A : Set a} {B : Set b} → (A → F B) → List A → F (List B)
   mapA f = sequenceA ∘ map f
 
-  forA : ∀ {a} {A : Set a} {B} → List A → (A → F B) → F (List B)
+  forA : ∀ {a b} {A : Set a} {B : Set b} → List A → (A → F B) → F (List B)
   forA = flip mapA
 
-module TraversableM {m n M} (Mon : RawMonad {m} {n} M) where
+module TraversableM {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   open RawMonad Mon
 
@@ -121,7 +122,7 @@ module TraversableM {m n M} (Mon : RawMonad {m} {n} M) where
 -- The list monad.
 
 private
-  open module LMP {ℓ} = RawMonadPlus (monadPlus {ℓ = ℓ})
+  open module LMP = RawMonadPlus monadPlus
 
 module MonadProperties where
 

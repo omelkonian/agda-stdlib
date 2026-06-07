@@ -121,18 +121,18 @@ impure (c , r) >>= f = impure (c , λ v → r v >>= f)
 ------------------------------------------------------------------------
 -- Structure
 
-functor : RawFunctor (_⋆_ {x = x} C)
+functor : RawFunctor (_⋆_ C)
 functor = record { _<$>_ = _<$>_ }
 
-applicative : {C : Container s p} → RawApplicative (_⋆_ {x = x ⊔ s ⊔ p} C)
+applicative : {C : Container s p} → RawApplicative (_⋆_ C)
 applicative = record
   { rawFunctor = functor
   ; pure = pure
   ; _<*>_ = _<*>_ }
 
-monad : {C : Container s p} → RawMonad (_⋆_ {x = x ⊔ s ⊔ p} C)
-monad {x = x} = record
-  { rawApplicative = applicative {x = x}
+monad : {C : Container s p} → RawMonad (_⋆_ C)
+monad = record
+  { rawApplicative = applicative
   ; _>>=_ = _>>=_
   }
 

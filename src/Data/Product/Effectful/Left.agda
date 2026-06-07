@@ -21,6 +21,7 @@ module Data.Product.Effectful.Left
 open import Data.Product.Base using (_,_; map₁; map₂; zip; uncurry)
 import Data.Product.Effectful.Left.Base as Base using (Productₗ; functor)
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Monad using (RawMonad; RawMonadT; mkRawMonad)
 open import Function.Base using (id; flip; _∘_; _∘′_)
 
@@ -48,31 +49,31 @@ monad = record
   }
 
 -- The monad instance also requires some mucking about with universe levels.
-monadT : ∀ {ℓ} → RawMonadT {g₁ = ℓ} (_∘′ Productₗ)
-monadT M = record
+monadT : RawMonadT (λ ℓ↑ₘ → ℓ↑ₘ ∘ (a ⊔_)) (λ M → M ∘′ Productₗ)
+monadT MM = record
   { lift = (ε ,_) <$>_
   ; rawMonad = mkRawMonad _
                  (pure ∘′ (ε ,_))
-                 (λ ma f → ma >>= uncurry λ a x → map₁ (a ∙_) <$> f x)
-  } where open RawMonad M
+                 (λ ma f → ma >>= uncurry λ w x → map₁ (w ∙_) <$> f x)
+  } where open RawMonad MM
 
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module TraversableA {F} (App : RawApplicative {a ⊔ b} {a ⊔ b} F) where
+module TraversableA {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A} → Productₗ (F A) → F (Productₗ A)
+  sequenceA : ∀ {ℓ} {C : Set ℓ} → Productₗ (F C) → F (Productₗ C)
   sequenceA (x , fa) = (x ,_) <$> fa
 
-  mapA : ∀ {A B} → (A → F B) → Productₗ A → F (Productₗ B)
+  mapA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → (C → F D) → Productₗ C → F (Productₗ D)
   mapA f = sequenceA ∘ map₂ f
 
-  forA : ∀ {A B} → Productₗ A → (A → F B) → F (Productₗ B)
+  forA : ∀ {ℓ ℓ′} {C : Set ℓ} {D : Set ℓ′} → Productₗ C → (C → F D) → F (Productₗ D)
   forA = flip mapA
 
-module TraversableM {M} (Mon : RawMonad {a ⊔ b} {a ⊔ b} M) where
+module TraversableM {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   open RawMonad Mon
 

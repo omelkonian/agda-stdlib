@@ -25,6 +25,7 @@ open import Data.Vec.Properties using (lookup-map)
 open import Data.Vec.Relation.Binary.Pointwise.Extensional as PW
   using (Pointwise; ext)
 open import Effect.Applicative as Applicative
+open import Effect.Core using (Level↑; Set↑)
 open import Function.Base using (_∘_; _$_; flip)
 open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≗_)
 open import Relation.Binary.PropositionalEquality.Properties
@@ -47,7 +48,7 @@ data Expr n : Set b where
 -- functor.
 
 module Semantics
-  {F : Set b → Set b}
+  {ℓ↑ : Level↑} {F : Set↑ ℓ↑}
   (A : RawApplicative F)
   where
 
@@ -64,7 +65,7 @@ module Semantics
 -- flip Semantics.⟦_⟧ e is natural.
 
 module Naturality
-  {F₁ F₂ : Set b → Set b}
+  {ℓ↑₁ ℓ↑₂ : Level↑} {F₁ : Set↑ ℓ↑₁} {F₂ : Set↑ ℓ↑₂}
   {A₁ : RawApplicative F₁}
   {A₂ : RawApplicative F₂}
   (f : Applicative.Morphism A₁ A₂)

@@ -9,18 +9,21 @@
 module Effect.Monad.State where
 
 open import Data.Product.Base using (_×_)
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative using (RawApplicative)
-open import Effect.Monad using (RawMonad; module Join)
+open import Effect.Monad using (RawMonad)
 open import Effect.Monad.Identity as Id using (Identity; runIdentity)
-open import Level using (Level)
+open import Function.Base using (id)
+open import Level using (Level; _⊔_)
 
 import Effect.Monad.State.Transformer as Trans
 
 private
   variable
-    s : Level
-    S A : Set s
+    s a : Level
+    S : Set s
+    A : Set a
 
 ------------------------------------------------------------------------
 -- Re-export the state monad operations
@@ -31,7 +34,7 @@ open Trans public
 ------------------------------------------------------------------------
 -- State monad
 
-State : (S : Set s) (A : Set s) → Set s
+State : (S : Set s) → Set↑ (s ⊔_)
 State S = Trans.StateT S Identity
 
 runState : State S A → S → S × A
@@ -56,7 +59,7 @@ monad : RawMonad (State S)
 monad = Trans.monad Id.monad
 
 join : State S (State S A) → State S A
-join = Join.join monad
+join m = let open RawMonad monad in m >>= id
 
 ------------------------------------------------------------------------
 -- State monad specifics

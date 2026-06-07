@@ -115,8 +115,8 @@ module _ where
 module _ where
 
   private
-    anyApplicative : ∀ {ℓ} → RawApplicative {ℓ} (λ _ → Bool)
-    anyApplicative = mkRawApplicative _ (λ _ → false)  _∨_
+    anyApplicative : RawApplicative (λ (_ : Set _) → Bool)
+    anyApplicative = mkRawApplicative _ (λ _ → false) _∨_
 
   open Traverse anyApplicative
 

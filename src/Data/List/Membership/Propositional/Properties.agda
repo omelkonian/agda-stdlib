@@ -50,7 +50,7 @@ open import Relation.Nullary.Reflects using (invert)
 open import Relation.Unary using (_⟨×⟩_; Decidable)
 
 private
-  open module ListMonad {ℓ} = RawMonad (monad {ℓ = ℓ})
+  open module ListMonad = RawMonad monad
 
   variable
     ℓ : Level
@@ -310,7 +310,7 @@ module _ (_≈?_ : DecidableEquality A) where
 ------------------------------------------------------------------------
 -- _>>=_
 
->>=-∈↔ : ∀ {xs} {f : A → List B} {y} →
+>>=-∈↔ : ∀ {ℓ : Level} {A B : Set ℓ} {xs : List A} {f : A → List B} {y : B} →
          (∃ λ x → x ∈ xs × y ∈ f x) ↔ y ∈ (xs >>= f)
 >>=-∈↔ {xs = xs} {f} {y} =
   (∃ λ x → x ∈ xs × y ∈ f x)  ↔⟨ Any↔ ⟩
@@ -321,7 +321,7 @@ module _ (_≈?_ : DecidableEquality A) where
 ------------------------------------------------------------------------
 -- _⊛_
 
-⊛-∈↔ : ∀ (fs : List (A → B)) {xs y} →
+⊛-∈↔ : ∀ {ℓ : Level} {A B : Set ℓ} (fs : List (A → B)) {xs : List A} {y : B} →
        (∃₂ λ f x → f ∈ fs × x ∈ xs × y ≡ f x) ↔ y ∈ (fs ⊛ xs)
 ⊛-∈↔ fs {xs} {y} =
   (∃₂ λ f x → f ∈ fs × x ∈ xs × y ≡ f x)       ↔⟨ Σ.cong (↔-id _) (∃∃↔∃∃ _) ⟩
@@ -334,7 +334,7 @@ module _ (_≈?_ : DecidableEquality A) where
 ------------------------------------------------------------------------
 -- _⊗_
 
-⊗-∈↔ : ∀ {xs ys} {x : A} {y : B} →
+⊗-∈↔ : ∀ {ℓ : Level} {A B : Set ℓ} {xs : List A} {ys : List B} {x : A} {y : B} →
        (x ∈ xs × y ∈ ys) ↔ (x , y) ∈ (xs ⊗ ys)
 ⊗-∈↔ {xs = xs} {ys} {x} {y} =
   (x ∈ xs × y ∈ ys)             ↔⟨ ⊗↔′ ⟩

@@ -9,10 +9,11 @@
 module Effect.Monad.Random where
 
 open import Algebra using (RawMonoid)
+open import Effect.Core using (Level↑; Set↑)
 open import Effect.Functor using (RawFunctor)
 open import Function.Base using (id; const)
 open import IO.Base using (IO)
-open import Level using (Level; _⊔_)
+open import Level using (Level; _⊔_; Setω)
 open import Relation.Binary.Core using (Rel)
 
 open import System.Random as Random using (RandomRIO; InBounds)
@@ -20,27 +21,28 @@ open import System.Random as Random using (RandomRIO; InBounds)
 private
   variable
     e f g s w : Level
+    ℓ↑ : Level↑
     A : Set f
     B : Set g
     E : Set e
     S : Set s
     R : Rel A f
-    M : Set f → Set g
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Random monad operations
 
 record RawMonadRandom
        (A : Set f)
-       (M : Set f → Set g)
-       : Set (f ⊔ g) where
+       (M : Set↑ ℓ↑)
+       : Setω where
   field
     getRandom : M A
 
 record RawMonadRandomR
        (A : Set f) (_≤_ : Rel A f)
-       (M : Set f → Set g)
-       : Set (f ⊔ g) where
+       (M : Set↑ ℓ↑)
+       : Setω where
   field
     getRandom  : M A
     getRandomR : (lo hi : A) → .(lo≤hi : lo ≤ hi) → M (InBounds _≤_ lo hi)
@@ -214,7 +216,7 @@ open import Data.Sum.Effectful.Left.Transformer
 
 liftSumₗT : RawFunctor M →
             RawMonadRandom A M →
-            RawMonadRandom A (SumₗT E _ M)
+            RawMonadRandom A (SumₗT E f M)
 liftSumₗT M rand = record
   { getRandom = mkSumₗT (inj₂ <$> Rand.getRandom)
   } where open RawFunctor M
@@ -222,7 +224,7 @@ liftSumₗT M rand = record
 
 liftRSumₗT : RawFunctor M →
              RawMonadRandomR A R M →
-             RawMonadRandomR A R (SumₗT E _ M)
+             RawMonadRandomR A R (SumₗT E f M)
 liftRSumₗT M randR = record
   { getRandom = mkSumₗT (inj₂ <$> RandR.getRandom)
   ; getRandomR = λ lo hi lo≤hi → mkSumₗT (inj₂ <$> RandR.getRandomR lo hi lo≤hi)
@@ -233,7 +235,7 @@ open import Data.Sum.Effectful.Right.Transformer
 
 liftSumᵣT : RawFunctor M →
             RawMonadRandom A M →
-            RawMonadRandom A (SumᵣT _ E M)
+            RawMonadRandom A (SumᵣT f E M)
 liftSumᵣT M rand = record
   { getRandom = mkSumᵣT (inj₁ <$> Rand.getRandom)
   } where open RawFunctor M
@@ -241,7 +243,7 @@ liftSumᵣT M rand = record
 
 liftRSumᵣT : RawFunctor M →
              RawMonadRandomR A R M →
-             RawMonadRandomR A R (SumᵣT _ E M)
+             RawMonadRandomR A R (SumᵣT f E M)
 liftRSumᵣT M randR = record
   { getRandom = mkSumᵣT (inj₁ <$> RandR.getRandom)
   ; getRandomR = λ lo hi lo≤hi → mkSumᵣT (inj₁ <$> RandR.getRandomR lo hi lo≤hi)

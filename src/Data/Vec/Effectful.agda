@@ -13,6 +13,7 @@ open import Data.Fin.Base using (Fin)
 open import Data.Vec.Base as Vec hiding (_⊛_)
 open import Data.Vec.Properties
 open import Effect.Applicative as App using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Functor as Fun using (RawFunctor)
 open import Effect.Monad using (RawMonad; module Join; RawMonadT; mkRawMonad)
 import Function.Identity.Effectful as Id
@@ -28,19 +29,19 @@ private
 ------------------------------------------------------------------------
 -- Functor and applicative
 
-functor : RawFunctor (λ (A : Set a) → Vec A n)
+functor : RawFunctor (λ A → Vec A n)
 functor = record
   { _<$>_ = map
   }
 
-applicative : RawApplicative (λ (A : Set a) → Vec A n)
+applicative : RawApplicative (λ A → Vec A n)
 applicative {n = n} = record
   { rawFunctor = functor
   ; pure = replicate n
   ; _<*>_  = Vec._⊛_
   }
 
-monad : RawMonad (λ (A : Set a) → Vec A n)
+monad : RawMonad (λ A → Vec A n)
 monad = record
   { rawApplicative = applicative
   ; _>>=_ = DiagonalBind._>>=_
@@ -52,21 +53,21 @@ join = Join.join monad
 ------------------------------------------------------------------------
 -- Get access to other monadic functions
 
-module TraversableA {f g F} (App : RawApplicative {f} {g} F) where
+module TraversableA {ℓ↑} {F : Set↑ ℓ↑} (App : RawApplicative F) where
 
   open RawApplicative App
 
-  sequenceA : ∀ {A n} → Vec (F A) n → F (Vec A n)
+  sequenceA : ∀ {a} {A : Set a} {m} → Vec (F A) m → F (Vec A m)
   sequenceA []       = pure []
   sequenceA (x ∷ xs) = _∷_ <$> x ⊛ sequenceA xs
 
-  mapA : ∀ {a} {A : Set a} {B n} → (A → F B) → Vec A n → F (Vec B n)
+  mapA : ∀ {a b} {A : Set a} {B : Set b} {m} → (A → F B) → Vec A m → F (Vec B m)
   mapA f = sequenceA ∘ map f
 
-  forA : ∀ {a} {A : Set a} {B n} → Vec A n → (A → F B) → F (Vec B n)
+  forA : ∀ {a b} {A : Set a} {B : Set b} {m} → Vec A m → (A → F B) → F (Vec B m)
   forA = flip mapA
 
-module TraversableM {m n M} (Mon : RawMonad {m} {n} M) where
+module TraversableM {ℓ↑} {M : Set↑ ℓ↑} (Mon : RawMonad M) where
 
   open RawMonad Mon
 
@@ -82,7 +83,7 @@ module TraversableM {m n M} (Mon : RawMonad {m} {n} M) where
 
 -- lookup is a functor morphism from Vec to Identity.
 
-lookup-functor-morphism : (i : Fin n) → Fun.Morphism (functor {a}) Id.functor
+lookup-functor-morphism : (i : Fin n) → Fun.Morphism functor Id.functor
 lookup-functor-morphism i = record
   { op     = flip lookup i
   ; op-<$> = lookup-map i
@@ -90,7 +91,7 @@ lookup-functor-morphism i = record
 
 -- lookup is an applicative functor morphism.
 
-lookup-morphism : (i : Fin n) → App.Morphism (applicative {a}) Id.applicative
+lookup-morphism : (i : Fin n) → App.Morphism applicative Id.applicative
 lookup-morphism i = record
   { functorMorphism = lookup-functor-morphism i
   ; op-pure = lookup-replicate i

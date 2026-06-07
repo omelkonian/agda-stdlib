@@ -11,18 +11,20 @@ module Effect.Monad.Writer where
 open import Algebra using (RawMonoid)
 open import Data.Product.Base using (_×_)
 open import Effect.Applicative using (RawApplicative)
+open import Effect.Core using (Set↑)
 open import Effect.Functor using (RawFunctor)
-open import Effect.Monad using (RawMonad; module Join)
+open import Effect.Monad using (RawMonad)
 open import Effect.Monad.Identity as Id using (Identity; runIdentity)
-open import Level using (Level)
+open import Function.Base using (id)
+open import Level using (Level; _⊔_)
 
 import Effect.Monad.Writer.Transformer as Trans
 
 private
   variable
-    w ℓ : Level
-    A : Set w
-    𝕎 : RawMonoid w ℓ
+    w f a : Level
+    A : Set a
+    𝕎 : RawMonoid w f
 
 ------------------------------------------------------------------------
 -- Re-export the monad writer operations
@@ -33,13 +35,13 @@ open Trans public
 ------------------------------------------------------------------------
 -- Writer monad
 
-Writer : (𝕎 : RawMonoid w ℓ) (A : Set w) → Set w
+Writer : (𝕎 : RawMonoid w f) → Set↑ (w ⊔_)
 Writer 𝕎 = Trans.WriterT 𝕎 Identity
 
 functor : RawFunctor (Writer 𝕎)
 functor = Trans.functor Id.functor
 
-module _ {𝕎 : RawMonoid w ℓ} where
+module _ {𝕎 : RawMonoid w f} where
 
   open RawMonoid 𝕎 renaming (Carrier to W)
 
@@ -53,9 +55,9 @@ module _ {𝕎 : RawMonoid w ℓ} where
   monad = Trans.monad Id.monad
 
   join : Writer 𝕎 (Writer 𝕎 A) → Writer 𝕎 A
-  join = Join.join monad
+  join m = let open RawMonad monad in m >>= id
 
-  ----------------------------------------------------------------------
+  ------------------------------------------------------------------------
   -- Writer monad specifics
 
   monadWriter : RawMonadWriter 𝕎 (Writer 𝕎)

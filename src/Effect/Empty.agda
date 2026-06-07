@@ -8,14 +8,15 @@
 
 module Effect.Empty where
 
-open import Level using (Level; suc; _⊔_)
+open import Effect.Core using (Set↑; ℓ↑)
+open import Level using (Level; Setω)
 
 private
   variable
-    ℓ ℓ′ : Level
-    A  : Set ℓ
+    ℓ : Level
+    A : Set ℓ
 
-record RawEmpty (F : Set ℓ → Set ℓ′) : Set (suc ℓ ⊔ ℓ′) where
+record RawEmpty (F : Set↑ ℓ↑) : Setω where
   field
     empty : F A
 

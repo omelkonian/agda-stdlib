@@ -10,32 +10,32 @@ open import Level
 
 module Data.Sum.Effectful.Right.Transformer (a : Level) {b} (B : Set b) where
 
-open import Data.Sum.Base
-open import Effect.Choice
-open import Effect.Empty
-open import Effect.Functor
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂; map₁; [_,_]′)
+open import Effect.Choice using (RawChoice)
+open import Effect.Core using (Level↑; Set↑)
+open import Effect.Empty using (RawEmpty)
+open import Effect.Functor using (RawFunctor)
 open import Effect.Applicative
-open import Effect.Monad
-open import Function.Base
+  using (RawApplicative; RawApplicativeZero; RawAlternative)
+open import Effect.Monad using (RawMonad; RawMonadTd)
+open import Function.Base using (const; flip; _∘_; _∘′_; _$_)
+
+open import Data.Sum.Effectful.Right a B using (Sumᵣ)
 
 private
   variable
-    M : Set (a ⊔ b) → Set (a ⊔ b)
-
--- To minimize the universe level of the RawFunctor, we require that
--- elements of B are "lifted" to a copy of B at a higher universe level
--- (a ⊔ b). See the examples for how this is done.
-
-open import Data.Sum.Effectful.Right a B using (Sumᵣ)
+    ℓ↑ : Level↑
+    M : Set↑ ℓ↑
 
 ------------------------------------------------------------------------
 -- Right-biased monad transformer instance for _⊎_
 
 record SumᵣT
-         (M : Set (a ⊔ b) → Set (a ⊔ b))
-         (B : Set (a ⊔ b)) : Set (a ⊔ b) where
+         (M : Set↑ ℓ↑)
+         {ℓ : Level}
+         (C : Set ℓ) : Set (ℓ↑ (b ⊔ ℓ)) where
   constructor mkSumᵣT
-  field runSumᵣT : M (Sumᵣ B)
+  field runSumᵣT : M (Sumᵣ C)
 open SumᵣT public
 
 ------------------------------------------------------------------------
@@ -54,24 +54,24 @@ applicative M = record
   } where open RawApplicative M
 
 empty : RawApplicative M → B → RawEmpty (SumᵣT M)
-empty M a = record
-  { empty = mkSumᵣT (pure (inj₂ a))
+empty M b₀ = record
+  { empty = mkSumᵣT (pure (inj₂ b₀))
   } where open RawApplicative M
 
 choice : RawApplicative M → RawChoice (SumᵣT M)
 choice M = record
-  { _<|>_ = λ ma₁ ma₁ → mkSumᵣT ([ const ∘ inj₁ , flip const ]′ <$> runSumᵣT ma₁ <*> runSumᵣT ma₁)
+  { _<|>_ = λ ma₁ ma₂ → mkSumᵣT ([ const ∘ inj₁ , flip const ]′ <$> runSumᵣT ma₁ <*> runSumᵣT ma₂)
   } where open RawApplicative M
 
 applicativeZero : RawApplicative M → B → RawApplicativeZero (SumᵣT M)
-applicativeZero M a = record
+applicativeZero M b₀ = record
   { rawApplicative = applicative M
-  ; rawEmpty = empty M a
+  ; rawEmpty = empty M b₀
   }
 
 alternative : RawApplicative M → B → RawAlternative (SumᵣT M)
-alternative M a = record
-  { rawApplicativeZero = applicativeZero M a
+alternative M b₀ = record
+  { rawApplicativeZero = applicativeZero M b₀
   ; rawChoice = choice M
   }
 
@@ -83,8 +83,8 @@ monad M = record
                        [ runSumᵣT ∘′ f , pure ∘′ inj₂ ]′ a
   } where open RawMonad M
 
-monadT : RawMonadT SumᵣT
-monadT M = record
+monadTd : ∀ {ℓ↑ₘ} {M : Set↑ ℓ↑ₘ} → RawMonad M → RawMonadTd M (SumᵣT M)
+monadTd M = record
   { lift = mkSumᵣT ∘′ (inj₁ <$>_)
   ; rawMonad = monad M
   } where open RawMonad M
